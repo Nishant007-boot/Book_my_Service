@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/css/index.css" />
+    <link rel="icon" type="image/png" href="/Assets/car.png" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <title>Book My Service</title>
+  </head>
+  <body>
+    <!--Navbar-->
+    <nav class="navbar navbar-expand-lg navbar-dark" id="nav-bar">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">Book My Service</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarSupportedContent"
+          aria-controls="navbarSupportedContent"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link" href="#">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/html/service_center.html">Centers</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/Html/profile.html">Profile</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#Foot">About</a>
+            </li>
+          </ul>
+          <a href="/html/login.html"
+            ><button class="btn btn-outline-white">Login</button></a
+          >
+        </div>
+      </div>
+    </nav>
+
+    <!---Content HOME--->
+    <section id="home">
+      <h1>Car & Bike Service Booking</h1>
+      <p>Easy Way To Book Your Service's</p>
+      <button class="btn but" id="but" onclick="buttons()">Book Your Service</button>
+    </section>
+
+    <!---Cards--->
+    <section id="card">
+      <div class="container m-5">
+        <h1 class="text-center my-5">Our Service</h1>
+        <div class="row g-5">
+          <div class="col-lg-3 col-md-6 col-12">
+            <div class="card h-100" style="width: 18rem">
+              <img src="/Assets/bmw.jpg" class="card-img-top" alt="..." />
+              <div class="card-body">
+                <h5 class="card-title">Car Service Book</h5>
+                <p class="card-text">
+                  Book your car service easily<br />Select service & preferred
+                  date<br />Track your booking status
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6 col-12">
+            <div class="card h-100" style="width: 18rem">
+              <img src="/Assets/oil.jpg" class="card-img-top" alt="..." />
+              <div class="card-body">
+                <h5 class="card-title">Service Packages</h5>
+                <p class="card-text">
+                  General Service<br />Oil Change,AC Service<br />Brake
+                  Service,Full Car Service
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6 col-12">
+            <div class="card h-100" style="width: 18rem">
+              <img src="/Assets/worksh.jpg" class="card-img-top" alt="..." />
+              <div class="card-body">
+                <h5 class="card-title">Nearby Workshops</h5>
+                <p class="card-text">
+                  Find trusted workshops near you<br />View workshop details &
+                  location<br />Check available services
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6 col-12">
+            <div class="card h-100" style="width: 18rem">
+              <img src="/Assets/ser.jpg" class="card-img-top" alt="..." />
+              <div class="card-body">
+                <h5 class="card-title">My Bookings</h5>
+                <p class="card-text">
+                  View upcoming service bookings<br/>Check booking date &
+                  time<br />Track service status
+                </p>
+                <a href="/html/profile.html" class="btn btn-sm btn-outline-primary mt-2">Manage Bookings</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mx-auto" id="show-card">
+      <div class="container">
+        <div class="row">
+          <div class="info col-md-6 col-12 text-center">
+            <img
+              src="/Assets/side-door.jpg"
+              width="aut0"
+              height="550px"
+              class="rounded"
+            />
+          </div>
+          <div class="info-con col-12 col-md-6 mx-auto g-5">
+            <h1 class="">Your Car Deserves the Best Care</h1>
+            <br />
+            <h5>
+              Get professional car servicing from trusted workshops.<br />Book
+              your service online and keep your vehicle safe, reliable, and
+              road-ready.
+            </h5>
+            <br />
+            <p>
+              ✓ Experienced Service Professionals<br />
+              ✓ Quality Service<br />
+              ✓ Easy Online Booking<br />
+              ✓ Transparent Pricing
+            </p>
+            <a href="#"
+              ><button class="btn btn-primary">Book you Service</button></a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+    <!--Footer-->
+
+    <footer class="footer">
+      <div class="footer-container">
+        <div class="footer-about">
+          <h2><i class="fa-solid fa-car"></i>Book My Service</h2>
+          <p>Your car, our care.</p>
+          <p>
+            Book reliable car servicing, manage your appointments, and keep your
+            vehicle running smoothly with Book My Service.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <h3>Quick Links</h3>
+          <a href="index.html">Home</a>
+          <a href="about.html">About Us</a>
+          <a href="service_center.html">Service Centers</a>
+          <a href="booking.html">Book a Service</a>
+          <a href="profile.html">My Profile</a>
+        </div>
+
+        <div class="footer-support">
+          <h3>Customer Support</h3>
+          <a href="#">Contact Us</a>
+          <a href="#">Help Center</a>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms & Conditions</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Book My Service. All rights reserved.</p>
+        <p>Designed for a better driving experience.</p>
+      </div>
+    </footer>
+    <script src="/js/buttons.js"></script>
+  </body>
+</html>

@@ -1,0 +1,104 @@
+@import url("base.css");
+@import url("navbar.css");
+@import url("cards.css");
+@import url("forms.css");
+@import url("footer.css");
+
+/* Home page */
+#home {
+  min-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 1.25rem;
+  text-align: center;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.58)),
+    url('/Assets/homeimg.jpg') center / cover no-repeat;
+}
+
+#home h1 {
+  max-width: 1000px;
+  color: #fff;
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  font-weight: 700;
+}
+
+#home p {
+  margin-top: 0.75rem;
+  color: #fff;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+}
+
+.but {
+  min-width: 190px;
+  padding: 0.7rem 1.2rem;
+  color: #111 !important;
+  background: #fff !important;
+  border: 1px solid #fff !important;
+  border-radius: 0.5rem;
+}
+
+.but:hover {
+  color: #fff !important;
+  background: transparent !important;
+}
+
+#card {
+  padding: 3rem 0;
+}
+
+#card > .container {
+  width: min(100% - 2rem, 1320px);
+  margin: 0 auto !important;
+}
+
+#card .row {
+  align-items: stretch;
+}
+
+#card .card {
+  width: 100% !important;
+}
+
+#show-card {
+  padding: 3rem 0;
+  background: #e6fffb;
+}
+
+#show-card .info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+#show-card .info img {
+  width: 100%;
+  max-height: 550px;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+
+#show-card .info-con {
+  align-self: center;
+  padding: clamp(1.25rem, 3vw, 3rem);
+}
+
+#show-card .info-con h1 {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+}
+
+#show-card .info-con h5 {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+#show-card .info-con p {
+  font-size: 1.05rem;
+  line-height: 1.9;
+}
+

@@ -1,0 +1,28 @@
+@import url(../navbar.css);
+
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.box h2{
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: bold;
+}
+.box p{
+  font-size: 12px;
+  font-weight: 400;
+}
+#profile-btn{
+  color: #111; 
+  font-weight: bold; 
+  border-radius: 20px; 
+  width: 100px;
+}
+section{
+  width: auto;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}

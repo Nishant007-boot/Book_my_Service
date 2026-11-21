@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/profile.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script> 
+    <title>Profile</title>
+</head>
+<body>
+<!--Navbar-->
+<nav class="navbar navbar-expand-lg navbar-dark" id="nav-bar">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">Book My Service</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse " id="navbarSupportedContent">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link "  href="/Html/index.html">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/Html/service_center.html">Centers</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/Html/profile.html">Profile</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#Foot">About</a>
+        </li>
+      </ul> 
+        <a href="/html/login.html"><button class="btn btn-outline-white ">Login</button></a>
+    </div>
+  </div>
+</nav>
+<!---Content HOME--->
+<section id = "profile">
+<div class="container probox">
+  <h1 class="text-center">PROFILE</h1>
+  <div class="row">
+        <div class="container mt-5">
+            <div class="card" style="width: 100%;  height:55vh;">
+                <div class="card-body">
+                    
+                    <p><label for="Cus_ID">Cus ID :</label> 00234</p>
+                    <p><label for="name">Name :</label> Nishanth</p>
+                    <p><label for="email">Email :</label> Nishanth@gmail.com</p>
+                    <p><label for="phone">Phone :</label> 0123456789</p>
+                    <p><label for="address">Address :</label> Dindigul,Tamil Nadu,624005</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <markque class="text-center">Note: You can edit your profile information by clicking the "Edit Profile" button below.</marquee>
+</div>
+</section>
+<section id="History">
+  <div class="container tab table-responsive">
+    <hr class=" w-50 mx-auto"><h1 class="text-center mx-auto ">SERVICE HISTORY</h1><hr class=" w-50 mx-auto">
+    <div class="row" >
+      <div class="col-md-12">
+        <table class="table table-bordered mt-4">
+          <thead>
+            <tr>
+              <th scope="col">Booking ID</th>
+              <th scope="col">Service Center</th>
+              <th scope="col">Service Type</th>
+              <th scope="col">Date</th>
+              <th scope="col">Status</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>001</td>
+              <td>ABC Service Center</td>
+              <td>Car Repair</td>
+              <td>2023-01-15</td>
+              <td>Completed</td>
+              <td><button class="btn btn-sm btn-primary">View Details</button></td>
+            </tr>
+            <tr>
+              <td>002</td>
+              <td>XYZ Service Center</td>
+              <td>Bike Maintenance</td>
+              <td>2023-02-20</td>
+              <td>Pending</td>
+              <td><button class="btn btn-sm btn-primary">View Details</button></td>
+            </tr>
+            <tr>
+              <td>003</td>
+              <td>LMN Service Center</td>
+              <td>Car Wash</td>
+              <td>2023-03-10</td>
+              <td>Completed</td>
+              <td><button class="btn btn-sm btn-primary">View Details</button></td>
+            </tr> 
+            <tr>
+              <td>004</td>
+              <td>PQR Service Center</td>
+              <td>Oil Change</td>
+              <td>2023-04-05</td>
+              <td>In Progress</td>
+              <td><button class="btn btn-sm btn-primary">View Details</button></td>
+            </tr>
+            <!-- Add more rows as needed -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>   
+<section id="foot">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-12 ">
+        <h1 class="text-center">Book My Service</h1>
+        <p class="text-center mt-3">Book My Service is a leading online platform for booking vehicle services. We provide a convenient and hassle-free way to schedule appointments with trusted service centers in your area. Our goal is to make vehicle maintenance easy and accessible for everyone.</p>
+        <div class="link text-center mt-5">
+          <a href="/Html/index.html" class="text-white me-3">Home</a>
+          <a href="/Html/service_center.html" class="text-white me-3">Centers</a>
+          <a href="/Html/profile.html" class="text-white me-3">Profile</a>
+          <a href="#foot" class="text-white">About</a>
+         </div> 
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/css/booking.css" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+      crossorigin="anonymous"
+    ></script>
+    <title>Booking Service</title>
+  </head>
+  <body>
+    <section class="section col-lg-12 col-md-12 col-12 py-5">
+      <h1 class="text-center text-white pt-4 h1">Vehicle Service Booking</h1>
+
+      <div class="container col-lg-6 col-md-8 col-12">
+        <form action="" class="form-control mt-4 p-4 rounded-4 shadow">
+
+          <label for="name" class="form-labeltomer">Cus ID</label>
+            <input type="text"
+            name="Cus ID"
+            id="name"
+            class="form-control mb-3"
+            placeholder="customer id"
+            required
+          />
+          <label for="name" class="form-label">Name</label>
+          <input
+            type="text"
+            name="name"
+            id="name"
+            class="form-control mb-3"
+            placeholder="Enter your name"
+            required
+          />
+
+          <label for="email" class="form-label">Email</label>
+          <input
+            type="email"
+            name="email"
+            id="email"
+            class="form-control mb-3"
+            placeholder="Enter your email"
+            required
+          />
+
+          <label for="mobile" class="form-label">Mobile No</label>
+          <input
+            type="tel"
+            name="mobile"
+            id="mobile"
+            class="form-control mb-3"
+            placeholder="Enter your mobile number"
+            required
+          />
+
+          <label for="vehicle-no" class="form-label">Vehicle No</label>
+          <input
+            type="text"
+            name="vehicle-no"
+            id="vehicle-no"
+            class="form-control mb-3"
+            placeholder="Enter vehicle number"
+            required
+          />
+
+          <label for="vehicle-name" class="form-label">Vehicle Name</label>
+          <input
+            type="text"
+            name="vehicle-name"
+            id="vehicle-name"
+            class="form-control mb-3"
+            placeholder="Enter vehicle name"
+            required
+          />
+
+          <label for="vehicle-model" class="form-label">Vehicle Model</label>
+          <input
+            type="text"
+            name="vehicle-model"
+            id="vehicle-model"
+            class="form-control mb-3"
+            placeholder="Enter vehicle model"
+            required
+          />
+
+          <label for="booking-date" class="form-label">Booking Date</label>
+          <input
+            type="date"
+            name="booking-date"
+            id="booking-date"
+            class="form-control mb-3"
+            required
+          />
+
+          <label for="problem" class="form-label"
+            >Describe Your Vehicle Service or Problem</label
+          >
+          <textarea
+            name="problem"
+            id="problem"
+            class="form-control mb-3"
+            rows="4"
+            placeholder="Describe your vehicle problem..."
+            required
+          ></textarea>
+
+          <button type="submit" class="btn btn-primary w-100">Book Now</button>
+        </form>
+      </div>
+    </section>
+  </body>
+</html>
