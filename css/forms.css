@@ -1,22 +1,31 @@
 /* Shared form controls */
-label {
+label,
+.form-label {
   display: block;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.4rem;
   font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-text);
 }
 
 input,
 textarea,
-select {
+select,
+.form-control,
+.form-select {
   max-width: 100%;
+  border-color: var(--color-border);
+  border-radius: var(--radius-sm);
 }
 
 input:focus,
 textarea:focus,
-select:focus {
+select:focus,
+.form-control:focus,
+.form-select:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.14);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
 textarea {

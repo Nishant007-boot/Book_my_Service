@@ -2,36 +2,78 @@
 @import url("navbar.css");
 @import url("cards.css");
 @import url("forms.css");
+@import url("footer.css");
 
 /* Booking page */
-body:has(.section) {
-  min-height: 100vh;
+.booking-hero {
+  padding: 3.5rem 1rem 5rem;
   background:
-    linear-gradient(rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.62)),
-    url('/Assets/homeimg.jpg') center / cover fixed no-repeat;
+    linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.72) 100%),
+    url('/Assets/homeimg.jpg') center / cover no-repeat;
+  color: #ffffff;
+  text-align: center;
 }
 
-.section {
-  width: 100%;
-  min-height: 100vh;
-  padding: 2rem 1rem;
+.booking-hero h1 {
+  color: #ffffff;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
 }
 
-.section h1 {
-  color: #fff;
-  font-size: clamp(2rem, 4vw, 3.25rem);
+.booking-hero p {
+  color: #cbd5e1;
+  max-width: 580px;
+  margin: 0.5rem auto 0;
 }
 
-.section form {
-  border: 0;
-  background: rgba(255, 255, 255, 0.97);
+.booking-wrap {
+  margin-top: -3.25rem;
+  padding-bottom: 4.5rem;
 }
 
-.section .form-control {
-  border-radius: 0.55rem;
+.booking-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
 }
 
-.section button[type="submit"] {
-  padding: 0.75rem;
+.form-section-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
   font-weight: 700;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.booking-summary-box {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+}
+
+.booking-summary-box ul {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+
+.booking-summary-box li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  font-size: 0.92rem;
+  color: var(--color-text-secondary);
+}
+
+.booking-summary-box i {
+  color: var(--color-success);
 }

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/Assets/car.png" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="/css/index.css" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <title>Help Center — Book My Service</title>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark" id="nav-bar">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="/html/index.html">
+          <span class="brand-badge"><i class="bi bi-wrench-adjustable"></i></span>
+          <span>Book My Service</span>
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarSupportedContent"
+          aria-controls="navbarSupportedContent"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+            <li class="nav-item"><a class="nav-link" href="/html/index.html">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="/html/services.html">Services</a></li>
+            <li class="nav-item"><a class="nav-link" href="/html/profile.html">Profile</a></li>
+            <li class="nav-item"><a class="nav-link" href="/html/about.html">About</a></li>
+            <li class="nav-item"><a class="nav-link active" aria-current="page" href="/html/help.html">Help</a></li>
+          </ul>
+          <div class="nav-actions">
+            <a href="/html/booking.html" class="btn-nav-book">Book Service</a>
+            <a href="/html/login.html" class="btn btn-outline-white">Login</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <section class="py-5 bg-dark text-white text-center">
+      <div class="container py-3">
+        <span class="section-eyebrow bg-white bg-opacity-10 text-white mb-3">
+          <i class="bi bi-question-circle"></i> Support
+        </span>
+        <h1 class="text-white display-5 fw-bold">Help Center &amp; FAQs</h1>
+        <p class="text-light opacity-75 mx-auto" style="max-width: 600px;">
+          Answers to common questions about booking slots, service packages, and tracking your vehicle.
+        </p>
+      </div>
+    </section>
+
+    <main class="container py-5" style="max-width: 860px;">
+      <div class="accordion shadow-sm rounded-4 overflow-hidden" id="faqAccordion">
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+              How do I book a car or bike service?
+            </button>
+          </h2>
+          <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-secondary">
+              Click <strong>Book Service</strong> in the navigation bar or choose a package on the
+              <a href="/html/services.html">Services</a> page. Fill in your vehicle details and preferred date to confirm your slot.
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+              Where can I check my booking status?
+            </button>
+          </h2>
+          <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-secondary">
+              Visit your <a href="/html/profile.html">Profile</a> dashboard to view all upcoming and past bookings, filter by status, and update your contact details.
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+              Are spare parts and labor included in package prices?
+            </button>
+          </h2>
+          <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-secondary">
+              Standard consumables listed in each package (such as engine oil, filters, and labor) are included. Any additional repairs found during inspection are quoted upfront before work begins.
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-container">
+        <div class="footer-about">
+          <h2><i class="bi bi-wrench-adjustable-circle text-primary"></i> Book My Service</h2>
+          <p>Your vehicle, our care.</p>
+          <p>Book reliable car and bike servicing, manage your appointments, and keep your vehicle running smoothly with Book My Service.</p>
+        </div>
+        <div class="footer-links">
+          <h3>Quick Links</h3>
+          <a href="/html/index.html">Home</a>
+          <a href="/html/services.html">Services</a>
+          <a href="/html/booking.html">Book a Service</a>
+          <a href="/html/profile.html">My Profile</a>
+          <a href="/html/about.html">About Us</a>
+        </div>
+        <div class="footer-support">
+          <h3>Customer Support</h3>
+          <a href="/html/help.html">Help Center &amp; FAQs</a>
+          <a href="/html/home.html">Workshop Partner Portal</a>
+          <a href="/html/login.html">Customer Login</a>
+          <a href="/html/register.html">Create Account</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Book My Service. All rights reserved.</p>
+        <p>Designed for a better driving experience.</p>
+      </div>
+    </footer>
+  </body>
+</html>

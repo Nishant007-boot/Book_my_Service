@@ -3,119 +3,218 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/css/booking.css" />
+    <link rel="icon" type="image/png" href="/Assets/car.png" />
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
       rel="stylesheet"
       integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
       crossorigin="anonymous"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="/css/booking.css" />
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
       integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
       crossorigin="anonymous"
     ></script>
-    <title>Booking Service</title>
+    <title>Book a Service — Book My Service</title>
   </head>
   <body>
-    <section class="section col-lg-12 col-md-12 col-12 py-5">
-      <h1 class="text-center text-white pt-4 h1">Vehicle Service Booking</h1>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark" id="nav-bar">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="/html/index.html">
+          <span class="brand-badge"><i class="bi bi-wrench-adjustable"></i></span>
+          <span>Book My Service</span>
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarSupportedContent"
+          aria-controls="navbarSupportedContent"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link" href="/html/index.html">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/html/services.html">Services</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/html/profile.html">Profile</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/html/about.html">About</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/html/help.html">Help</a>
+            </li>
+          </ul>
+          <div class="nav-actions">
+            <a href="/html/booking.html" class="btn-nav-book">Book Service</a>
+            <a href="/html/login.html" class="btn btn-outline-white">Login</a>
+          </div>
+        </div>
+      </div>
+    </nav>
 
-      <div class="container col-lg-6 col-md-8 col-12">
-        <form action="" class="form-control mt-4 p-4 rounded-4 shadow">
-
-          <label for="name" class="form-labeltomer">Cus ID</label>
-            <input type="text"
-            name="Cus ID"
-            id="name"
-            class="form-control mb-3"
-            placeholder="customer id"
-            required
-          />
-          <label for="name" class="form-label">Name</label>
-          <input
-            type="text"
-            name="name"
-            id="name"
-            class="form-control mb-3"
-            placeholder="Enter your name"
-            required
-          />
-
-          <label for="email" class="form-label">Email</label>
-          <input
-            type="email"
-            name="email"
-            id="email"
-            class="form-control mb-3"
-            placeholder="Enter your email"
-            required
-          />
-
-          <label for="mobile" class="form-label">Mobile No</label>
-          <input
-            type="tel"
-            name="mobile"
-            id="mobile"
-            class="form-control mb-3"
-            placeholder="Enter your mobile number"
-            required
-          />
-
-          <label for="vehicle-no" class="form-label">Vehicle No</label>
-          <input
-            type="text"
-            name="vehicle-no"
-            id="vehicle-no"
-            class="form-control mb-3"
-            placeholder="Enter vehicle number"
-            required
-          />
-
-          <label for="vehicle-name" class="form-label">Vehicle Name</label>
-          <input
-            type="text"
-            name="vehicle-name"
-            id="vehicle-name"
-            class="form-control mb-3"
-            placeholder="Enter vehicle name"
-            required
-          />
-
-          <label for="vehicle-model" class="form-label">Vehicle Model</label>
-          <input
-            type="text"
-            name="vehicle-model"
-            id="vehicle-model"
-            class="form-control mb-3"
-            placeholder="Enter vehicle model"
-            required
-          />
-
-          <label for="booking-date" class="form-label">Booking Date</label>
-          <input
-            type="date"
-            name="booking-date"
-            id="booking-date"
-            class="form-control mb-3"
-            required
-          />
-
-          <label for="problem" class="form-label"
-            >Describe Your Vehicle Service or Problem</label
-          >
-          <textarea
-            name="problem"
-            id="problem"
-            class="form-control mb-3"
-            rows="4"
-            placeholder="Describe your vehicle problem..."
-            required
-          ></textarea>
-
-          <button type="submit" class="btn btn-primary w-100">Book Now</button>
-        </form>
+    <!-- Header -->
+    <section class="booking-hero">
+      <div class="container">
+        <h1>Vehicle Service Booking</h1>
+        <p>Reserve your preferred workshop slot in under a minute. No upfront payment required.</p>
       </div>
     </section>
+
+    <!-- Form & Summary -->
+    <main class="container booking-wrap">
+      <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+          <div class="booking-card">
+            <div id="bookingSuccess" class="alert alert-success d-none mb-4" role="alert">
+              <i class="bi bi-check-circle-fill me-2"></i>
+              <strong>Booking Confirmed!</strong> Your service request has been scheduled. You can track it on your
+              <a href="/html/profile.html" class="alert-link">Profile page</a>.
+            </div>
+
+            <form id="bookingForm">
+              <div class="form-section-title">
+                <i class="bi bi-person-circle"></i> Customer Information
+              </div>
+              <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                  <label for="cus_id" class="form-label">Customer ID</label>
+                  <input type="text" name="Cus ID" id="cus_id" class="form-control" value="00234" disabled />
+                </div>
+                <div class="col-md-8">
+                  <label for="name" class="form-label">Full Name</label>
+                  <input type="text" name="name" id="name" class="form-control" placeholder="Enter your name" required />
+                </div>
+                <div class="col-md-6">
+                  <label for="email" class="form-label">Email Address</label>
+                  <input type="email" name="email" id="email" class="form-control" placeholder="you@example.com" required />
+                </div>
+                <div class="col-md-6">
+                  <label for="mobile" class="form-label">Mobile Number</label>
+                  <input type="tel" name="mobile" id="mobile" class="form-control" placeholder="Enter mobile number" required />
+                </div>
+              </div>
+
+              <div class="form-section-title">
+                <i class="bi bi-car-front"></i> Vehicle &amp; Schedule
+              </div>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label for="service-package" class="form-label">Service Package</label>
+                  <select id="service-package" name="service-package" class="form-select" required>
+                    <option value="">Select a service package...</option>
+                    <option value="Basic Car Service">Basic Car Service</option>
+                    <option value="Comprehensive Car Care">Comprehensive Car Care</option>
+                    <option value="AC Service & Gas Refill">AC Service &amp; Gas Refill</option>
+                    <option value="Standard Bike Service">Standard Bike Service</option>
+                    <option value="Engine & Brake Diagnostics">Engine &amp; Brake Diagnostics</option>
+                    <option value="Deep Spa & Ceramic Polish">Deep Spa &amp; Ceramic Polish</option>
+                    <option value="Custom Repair">Custom Repair / Inspection</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label for="booking-date" class="form-label">Preferred Date</label>
+                  <input type="date" name="booking-date" id="booking-date" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                  <label for="vehicle-no" class="form-label">Vehicle Number</label>
+                  <input type="text" name="vehicle-no" id="vehicle-no" class="form-control" placeholder="e.g. TN56-AA-0001" required />
+                </div>
+                <div class="col-md-4">
+                  <label for="vehicle-name" class="form-label">Vehicle Make / Name</label>
+                  <input type="text" name="vehicle-name" id="vehicle-name" class="form-control" placeholder="e.g. Tata Tiago" required />
+                </div>
+                <div class="col-md-4">
+                  <label for="vehicle-model" class="form-label">Model Year</label>
+                  <input type="text" name="vehicle-model" id="vehicle-model" class="form-control" placeholder="e.g. 2024" required />
+                </div>
+                <div class="col-12">
+                  <label for="problem" class="form-label">Describe Your Vehicle Service or Problem</label>
+                  <textarea
+                    name="problem"
+                    id="problem"
+                    class="form-control"
+                    rows="3"
+                    placeholder="Any unusual noise, AC cooling issue, or specific request..."
+                    required
+                  ></textarea>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-brand w-100 py-3">
+                <i class="bi bi-calendar-check"></i> Confirm Service Booking
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="booking-summary-box">
+            <h5 class="mb-2">What&apos;s Included</h5>
+            <p class="text-secondary small mb-0">Every booking with Book My Service comes with standard assurances:</p>
+            <ul>
+              <li><i class="bi bi-check-circle-fill"></i> Free 20-point safety inspection</li>
+              <li><i class="bi bi-check-circle-fill"></i> Upfront estimate before work begins</li>
+              <li><i class="bi bi-check-circle-fill"></i> Genuine OEM / OES spare parts</li>
+              <li><i class="bi bi-check-circle-fill"></i> Live status updates in Profile</li>
+            </ul>
+            <hr />
+            <p class="small text-secondary mb-2">Need help choosing a package?</p>
+            <a href="/html/services.html" class="btn btn-outline-primary btn-sm w-100">Compare Service Packages</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-container">
+        <div class="footer-about">
+          <h2><i class="bi bi-wrench-adjustable-circle text-primary"></i> Book My Service</h2>
+          <p>Your vehicle, our care.</p>
+          <p>
+            Book reliable car and bike servicing, manage your appointments, and keep your vehicle running smoothly with Book My Service.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <h3>Quick Links</h3>
+          <a href="/html/index.html">Home</a>
+          <a href="/html/services.html">Services</a>
+          <a href="/html/booking.html">Book a Service</a>
+          <a href="/html/profile.html">My Profile</a>
+          <a href="/html/about.html">About Us</a>
+        </div>
+
+        <div class="footer-support">
+          <h3>Customer Support</h3>
+          <a href="/html/help.html">Help Center &amp; FAQs</a>
+          <a href="/html/home.html">Workshop Partner Portal</a>
+          <a href="/html/login.html">Customer Login</a>
+          <a href="/html/register.html">Create Account</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Book My Service. All rights reserved.</p>
+        <p>Designed for a better driving experience.</p>
+      </div>
+    </footer>
+
+    <script src="/js/alert.js"></script>
   </body>
 </html>

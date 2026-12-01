@@ -1,0 +1,241 @@
+@import url("base.css");
+@import url("navbar.css");
+@import url("cards.css");
+@import url("forms.css");
+@import url("footer.css");
+
+/* Admin Control Panel */
+.admin-header {
+  background: linear-gradient(135deg, var(--color-dark) 0%, #1e293b 100%);
+  color: #ffffff;
+  padding: 2.25rem 1rem 4rem;
+}
+
+.admin-header h1 {
+  color: #ffffff;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.admin-shell {
+  margin-top: -2.75rem;
+  padding-bottom: 4.5rem;
+}
+
+/* KPI Strip */
+.admin-kpi-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 1.2rem 1.35rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+}
+
+.admin-kpi-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.admin-kpi-value {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--color-text);
+}
+
+.admin-kpi-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+/* Admin Tabs */
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 0.55rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.5rem;
+}
+
+.admin-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.15rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.admin-tab-btn:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.admin-tab-btn.active {
+  background: var(--color-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+/* Data Panels */
+.admin-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.admin-panel-head {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.admin-panel .table {
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+
+.admin-panel thead th {
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.85rem 1rem;
+  white-space: nowrap;
+}
+
+.admin-panel tbody td {
+  padding: 0.9rem 1rem;
+  border-color: var(--color-border);
+  font-size: 0.92rem;
+}
+
+/* 4-Stage Completion Badges & Progress */
+.stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stage-checking {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.stage-servicing {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.stage-finishing {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.stage-completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.stage-select {
+  min-width: 145px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+}
+
+.stage-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.35rem;
+}
+
+.stage-dot {
+  width: 20px;
+  height: 4px;
+  border-radius: 99px;
+  background: #e2e8f0;
+}
+
+.stage-dot.filled-checking { background: #f59e0b; }
+.stage-dot.filled-servicing { background: #2563eb; }
+.stage-dot.filled-finishing { background: #7c3aed; }
+.stage-dot.filled-completed { background: #10b981; }
+
+/* User Status Pills */
+.user-active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.user-blocked {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Toast Notification */
+.admin-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 1080;
+  min-width: 260px;
+  padding: 0.85rem 1.2rem;
+  border-radius: 12px;
+  background: var(--color-dark);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.admin-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}

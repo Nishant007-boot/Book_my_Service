@@ -1,21 +1,29 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book My Service</title>
-    <link rel="stylesheet" href="/css/client_css/home.css">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/Assets/car.png" />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="/css/admin.css" />
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-</head>
-<body>
-    <!--Navbar-->
+    <title>Admin Control Panel — Book My Service</title>
+  </head>
+  <body>
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark" id="nav-bar">
       <div class="container-fluid">
-        <a class="navbar-brand" href="#">Book My Service</a>
+        <a class="navbar-brand" href="/html/index.html">
+          <span class="brand-badge"><i class="bi bi-wrench-adjustable"></i></span>
+          <span>Book My Service</span>
+        </a>
         <button
           class="navbar-toggler"
           type="button"
@@ -29,74 +37,472 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
           <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
-            <li class="nav-item">
-              <a class="nav-link" href="#">Home</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#">Profile</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#Foot">About</a>
-            </li>
+            <li class="nav-item"><a class="nav-link" href="/html/index.html">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="/html/services.html">Services</a></li>
+            <li class="nav-item"><a class="nav-link" href="/html/profile.html">Profile</a></li>
+            <li class="nav-item"><a class="nav-link active" aria-current="page" href="/html/home.html">Admin Panel</a></li>
+            <li class="nav-item"><a class="nav-link" href="/html/about.html">About</a></li>
           </ul>
-          <a href="/html/login.html"><button class="btn btn-outline-white">Login</button></a>
+          <div class="nav-actions">
+            <a href="/html/booking.html" class="btn-nav-book">New Booking</a>
+            <a href="/html/login.html" class="btn btn-outline-white">Logout</a>
+          </div>
         </div>
       </div>
     </nav>
 
-<!---content--->
-<div class="container-fluid">
-  <div class="box">
-    <div class="card m-2 d-flex  ">
-    <div class="shop-name">
-      <h2 class="px-2">Honda Service Station</h2>
-      <p class="px-2">Service available for 2-Wheelers and 3-Wheelers<br>
-        Near Mattuthavani,madurai,tamil nadu - 625006</p>
-    <button class="btn btn-outline-warning m-2 btn-sm" id="profile-btn">Edit Profile</button>
+    <!-- Admin Header -->
+    <header class="admin-header">
+      <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <span class="section-eyebrow bg-white bg-opacity-10 text-white mb-2">
+            <i class="bi bi-shield-lock-fill"></i> Full Site Admin Access
+          </span>
+          <h1 id="headerStationName">Book My Service — Admin Control Panel</h1>
+          <p class="text-light opacity-75 mb-0 small" id="headerStationMeta">
+            Manage service completion stages, service packages, users, and platform settings.
+          </p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-light btn-sm fw-semibold" id="resetDemoBtn" type="button">
+            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Demo Data
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Admin Shell -->
+    <main class="container admin-shell">
+      <!-- KPI Strip -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="admin-kpi-card">
+            <span class="admin-kpi-icon bg-primary bg-opacity-10 text-primary">
+              <i class="bi bi-calendar2-check-fill"></i>
+            </span>
+            <div>
+              <div class="admin-kpi-value" id="kpiTotalBookings">0</div>
+              <div class="admin-kpi-label">Total Bookings</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="admin-kpi-card">
+            <span class="admin-kpi-icon bg-warning bg-opacity-10 text-warning">
+              <i class="bi bi-tools"></i>
+            </span>
+            <div>
+              <div class="admin-kpi-value" id="kpiActiveJobs">0</div>
+              <div class="admin-kpi-label">Active in Workshop</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="admin-kpi-card">
+            <span class="admin-kpi-icon bg-success bg-opacity-10 text-success">
+              <i class="bi bi-patch-check-fill"></i>
+            </span>
+            <div>
+              <div class="admin-kpi-value" id="kpiCompletedJobs">0</div>
+              <div class="admin-kpi-label">Completed Services</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="admin-kpi-card">
+            <span class="admin-kpi-icon bg-info bg-opacity-10 text-info">
+              <i class="bi bi-people-fill"></i>
+            </span>
+            <div>
+              <div class="admin-kpi-value" id="kpiServicesUsers">0 / 0</div>
+              <div class="admin-kpi-label">Services / Users</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+        <button class="admin-tab-btn active" data-tab="bookingsTab" type="button">
+          <i class="bi bi-clipboard2-pulse"></i> Service Completion &amp; Bookings
+        </button>
+        <button class="admin-tab-btn" data-tab="servicesTab" type="button">
+          <i class="bi bi-gear-wide-connected"></i> Services &amp; Packages
+        </button>
+        <button class="admin-tab-btn" data-tab="usersTab" type="button">
+          <i class="bi bi-people"></i> User Management
+        </button>
+        <button class="admin-tab-btn" data-tab="settingsTab" type="button">
+          <i class="bi bi-sliders"></i> Site &amp; Access Settings
+        </button>
+      </div>
+
+      <!-- TAB 1: Service Completion & Bookings -->
+      <section id="bookingsTab" class="admin-tab-pane">
+        <div class="admin-panel">
+          <div class="admin-panel-head">
+            <div>
+              <h2 class="h5 mb-0">Live Service Completion Tracker</h2>
+              <p class="text-secondary small mb-0">
+                Update job progress across stages: <strong>Checking &rarr; Servicing &rarr; Finishing &rarr; Completed</strong>
+              </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <input
+                type="search"
+                id="bookingSearch"
+                class="form-control form-control-sm"
+                style="width: 210px;"
+                placeholder="Search name, vehicle, ID..."
+              />
+              <select id="stageFilter" class="form-select form-select-sm" style="width: 155px;" aria-label="Filter by stage">
+                <option value="all">All Stages</option>
+                <option value="Checking">Checking</option>
+                <option value="Servicing">Servicing</option>
+                <option value="Finishing">Finishing</option>
+                <option value="Completed">Completed</option>
+              </select>
+              <button class="btn btn-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#addBookingModal">
+                <i class="bi bi-plus-lg me-1"></i> Add Booking
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Customer</th>
+                  <th>Vehicle</th>
+                  <th>Service Package</th>
+                  <th>Date</th>
+                  <th>Current Stage</th>
+                  <th>Update Completion</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Services & Packages -->
+      <section id="servicesTab" class="admin-tab-pane d-none">
+        <div class="admin-panel">
+          <div class="admin-panel-head">
+            <div>
+              <h2 class="h5 mb-0">Manage Services &amp; Packages</h2>
+              <p class="text-secondary small mb-0">Add new services, modify pricing/durations, or toggle availability.</p>
+            </div>
+            <button class="btn btn-primary btn-sm fw-semibold" id="openAddServiceBtn">
+              <i class="bi bi-plus-lg me-1"></i> Add New Service
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Service Name</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Est. Duration</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="servicesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: User Management -->
+      <section id="usersTab" class="admin-tab-pane d-none">
+        <div class="admin-panel">
+          <div class="admin-panel-head">
+            <div>
+              <h2 class="h5 mb-0">User Management</h2>
+              <p class="text-secondary small mb-0">Manage registered customers, roles, and account access.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <input
+                type="search"
+                id="userSearch"
+                class="form-control form-control-sm"
+                style="width: 210px;"
+                placeholder="Search users..."
+              />
+              <button class="btn btn-primary btn-sm fw-semibold" id="openAddUserBtn">
+                <i class="bi bi-person-plus me-1"></i> Add User
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Cus ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Role</th>
+                  <th>Access Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Site & Access Settings -->
+      <section id="settingsTab" class="admin-tab-pane d-none">
+        <div class="admin-panel p-4">
+          <h2 class="h5 mb-1">Website &amp; Workshop Access Settings</h2>
+          <p class="text-secondary small mb-4">Configure global workshop details and booking portal availability.</p>
+          <form id="siteSettingsForm" class="row g-3" style="max-width: 780px;">
+            <div class="col-md-6">
+              <label for="settingStationName" class="form-label">Workshop / Brand Name</label>
+              <input type="text" id="settingStationName" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+              <label for="settingSupportEmail" class="form-label">Support Email</label>
+              <input type="email" id="settingSupportEmail" class="form-control" required />
+            </div>
+            <div class="col-12">
+              <label for="settingAddress" class="form-label">Workshop Address</label>
+              <input type="text" id="settingAddress" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+              <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" id="settingBookingsOpen" />
+                <label class="form-check-label fw-semibold" for="settingBookingsOpen">
+                  Accepting Online Bookings
+                </label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" id="settingMaintenanceMode" />
+                <label class="form-check-label fw-semibold" for="settingMaintenanceMode">
+                  Show Maintenance Notice Banner
+                </label>
+              </div>
+            </div>
+            <div class="col-12 pt-2">
+              <button type="submit" class="btn-brand">
+                <i class="bi bi-save me-1"></i> Save Site Settings
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- View Booking Details Modal -->
+    <div class="modal fade" id="viewBookingModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+          <div class="modal-header border-bottom">
+            <h5 class="modal-title">Booking Details</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="viewBookingBody"></div>
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
-</div>
-<section class="fix">
-<div class="head m-4">
-  <marquee>Check Your's Daily Booking Here.... </marquee>
-<br>
- <h1 class="">Booking's Panal</h1>
 
-  <hr>
+    <!-- Add Walk-in Booking Modal -->
+    <div class="modal fade" id="addBookingModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+          <div class="modal-header border-bottom">
+            <h5 class="modal-title">Add New Booking</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form id="addBookingForm">
+            <div class="modal-body row g-3">
+              <div class="col-md-6">
+                <label for="abName" class="form-label">Customer Name</label>
+                <input type="text" id="abName" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label for="abPhone" class="form-label">Phone</label>
+                <input type="tel" id="abPhone" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label for="abVehicleNo" class="form-label">Vehicle No</label>
+                <input type="text" id="abVehicleNo" class="form-control" placeholder="TN56-AA-0001" required />
+              </div>
+              <div class="col-md-6">
+                <label for="abVehicleName" class="form-label">Vehicle Model</label>
+                <input type="text" id="abVehicleName" class="form-control" placeholder="Tata Tiago" required />
+              </div>
+              <div class="col-md-6">
+                <label for="abService" class="form-label">Service Package</label>
+                <select id="abService" class="form-select" required></select>
+              </div>
+              <div class="col-md-6">
+                <label for="abDate" class="form-label">Date</label>
+                <input type="date" id="abDate" class="form-control" required />
+              </div>
+              <div class="col-12">
+                <label for="abNotes" class="form-label">Notes / Problem</label>
+                <textarea id="abNotes" class="form-control" rows="2" placeholder="Optional inspection notes..."></textarea>
+              </div>
+            </div>
+            <div class="modal-footer border-top">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-primary">Create Booking</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
 
-  <div class="table-responsive">
-    <table class=" table table-bordable ">
-      <thead>
-        <tr>
-          <th>cus id</th>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Mobile No</th>
-          <th>Vehicle No</th>
-          <th>Vehicle Name</th>
-          <th>Vehicle Model</th>
-          <th>Booking Date</th>
-          <th>view</th>
-        </tr>
-      </thead>
-      <tbody>
-        <td>01</td>
-        <td>nishanth</td>
-        <td>nisha@gmail.com</td>
-        <td>0123455678</td>
-        <td>TN56-AA-0001</td>
-        <td>TATA Tiango</td> 
-        <td>2026</td>
-        <td>10/10/23</td>
-        <td><button id="view-b" type="button" class="btn btn-outline btn-success">View</button></td>
-      </tbody>
-    </table>
-      
-  </div>
+    <!-- Add / Edit Service Modal -->
+    <div class="modal fade" id="serviceModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+          <div class="modal-header border-bottom">
+            <h5 class="modal-title" id="serviceModalTitle">Add New Service</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form id="serviceForm">
+            <input type="hidden" id="srvId" />
+            <div class="modal-body row g-3">
+              <div class="col-12">
+                <label for="srvName" class="form-label">Service Name</label>
+                <input type="text" id="srvName" class="form-control" placeholder="e.g. Full Car Service" required />
+              </div>
+              <div class="col-md-6">
+                <label for="srvCategory" class="form-label">Category</label>
+                <select id="srvCategory" class="form-select" required>
+                  <option value="Car Care">Car Care</option>
+                  <option value="Bike & Scooter">Bike &amp; Scooter</option>
+                  <option value="AC & Diagnostics">AC &amp; Diagnostics</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="srvPrice" class="form-label">Price (&#8377;)</label>
+                <input type="number" id="srvPrice" class="form-control" min="0" required />
+              </div>
+              <div class="col-md-6">
+                <label for="srvDuration" class="form-label">Estimated Duration</label>
+                <input type="text" id="srvDuration" class="form-control" placeholder="e.g. 3 Hours" required />
+              </div>
+              <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check form-switch mb-2">
+                  <input class="form-check-input" type="checkbox" id="srvActive" checked />
+                  <label class="form-check-label fw-semibold" for="srvActive">Active on Website</label>
+                </div>
+              </div>
+              <div class="col-12">
+                <label for="srvDesc" class="form-label">Included Details</label>
+                <textarea id="srvDesc" class="form-control" rows="2" placeholder="Oil change, filter cleaning, 20-point check..."></textarea>
+              </div>
+            </div>
+            <div class="modal-footer border-top">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Service</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
 
-  </div>
-</section>
+    <!-- Add / Edit User Modal -->
+    <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+          <div class="modal-header border-bottom">
+            <h5 class="modal-title" id="userModalTitle">Add User</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form id="userForm">
+            <input type="hidden" id="usrId" />
+            <div class="modal-body row g-3">
+              <div class="col-md-6">
+                <label for="usrName" class="form-label">Full Name</label>
+                <input type="text" id="usrName" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label for="usrPhone" class="form-label">Phone</label>
+                <input type="tel" id="usrPhone" class="form-control" required />
+              </div>
+              <div class="col-12">
+                <label for="usrEmail" class="form-label">Email</label>
+                <input type="email" id="usrEmail" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label for="usrRole" class="form-label">Role</label>
+                <select id="usrRole" class="form-select">
+                  <option value="Customer">Customer</option>
+                  <option value="Technician">Technician</option>
+                  <option value="Admin">Admin</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="usrStatus" class="form-label">Access Status</label>
+                <select id="usrStatus" class="form-select">
+                  <option value="Active">Active</option>
+                  <option value="Blocked">Blocked</option>
+                </select>
+              </div>
+            </div>
+            <div class="modal-footer border-top">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save User</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
 
-</body>
+    <!-- Toast -->
+    <div class="admin-toast" id="adminToast" role="status" aria-live="polite">
+      <i class="bi bi-check-circle-fill text-success"></i>
+      <span id="adminToastMsg">Updated!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-container">
+        <div class="footer-about">
+          <h2><i class="bi bi-wrench-adjustable-circle text-primary"></i> Book My Service</h2>
+          <p>Your vehicle, our care.</p>
+          <p>Book reliable car and bike servicing, manage your appointments, and keep your vehicle running smoothly with Book My Service.</p>
+        </div>
+        <div class="footer-links">
+          <h3>Quick Links</h3>
+          <a href="/html/index.html">Home</a>
+          <a href="/html/services.html">Services</a>
+          <a href="/html/booking.html">Book a Service</a>
+          <a href="/html/profile.html">My Profile</a>
+          <a href="/html/about.html">About Us</a>
+        </div>
+        <div class="footer-support">
+          <h3>Customer Support</h3>
+          <a href="/html/help.html">Help Center &amp; FAQs</a>
+          <a href="/html/home.html">Admin Control Panel</a>
+          <a href="/html/login.html">Customer Login</a>
+          <a href="/html/register.html">Create Account</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Book My Service. All rights reserved.</p>
+        <p>Designed for a better driving experience.</p>
+      </div>
+    </footer>
+
+    <script src="/js/admin.js"></script>
+  </body>
 </html>
