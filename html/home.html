@@ -10,18 +10,18 @@
     />
     <link
       rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
     <link rel="stylesheet" href="/css/admin.css" />
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <title>Admin Control Panel — Book My Service</title>
+    <title>Admin Control Panel â€” Book My Service</title>
   </head>
   <body>
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark" id="nav-bar">
       <div class="container-fluid">
         <a class="navbar-brand" href="/html/index.html">
-          <span class="brand-badge"><i class="bi bi-wrench-adjustable"></i></span>
+          <span class="brand-badge"><i class="fa-solid fa-wrench"></i></span>
           <span>Book My Service</span>
         </a>
         <button
@@ -56,17 +56,12 @@
       <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
           <span class="section-eyebrow bg-white bg-opacity-10 text-white mb-2">
-            <i class="bi bi-shield-lock-fill"></i> Full Site Admin Access
+            <i class="fa-solid fa-user-lock"></i> Full Site Admin Access
           </span>
-          <h1 id="headerStationName">Book My Service — Admin Control Panel</h1>
+          <h1 id="headerStationName">Book My Service â€” Admin Control Panel</h1>
           <p class="text-light opacity-75 mb-0 small" id="headerStationMeta">
             Manage service completion stages, service packages, users, and platform settings.
           </p>
-        </div>
-        <div class="d-flex gap-2">
-          <button class="btn btn-outline-light btn-sm fw-semibold" id="resetDemoBtn" type="button">
-            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Demo Data
-          </button>
         </div>
       </div>
     </header>
@@ -78,7 +73,7 @@
         <div class="col-6 col-lg-3">
           <div class="admin-kpi-card">
             <span class="admin-kpi-icon bg-primary bg-opacity-10 text-primary">
-              <i class="bi bi-calendar2-check-fill"></i>
+              <i class="fa-solid fa-calendar-check"></i>
             </span>
             <div>
               <div class="admin-kpi-value" id="kpiTotalBookings">0</div>
@@ -89,7 +84,7 @@
         <div class="col-6 col-lg-3">
           <div class="admin-kpi-card">
             <span class="admin-kpi-icon bg-warning bg-opacity-10 text-warning">
-              <i class="bi bi-tools"></i>
+              <i class="fa-solid fa-toolbox"></i>
             </span>
             <div>
               <div class="admin-kpi-value" id="kpiActiveJobs">0</div>
@@ -100,7 +95,7 @@
         <div class="col-6 col-lg-3">
           <div class="admin-kpi-card">
             <span class="admin-kpi-icon bg-success bg-opacity-10 text-success">
-              <i class="bi bi-patch-check-fill"></i>
+              <i class="fa-solid fa-certificate"></i>
             </span>
             <div>
               <div class="admin-kpi-value" id="kpiCompletedJobs">0</div>
@@ -111,7 +106,7 @@
         <div class="col-6 col-lg-3">
           <div class="admin-kpi-card">
             <span class="admin-kpi-icon bg-info bg-opacity-10 text-info">
-              <i class="bi bi-people-fill"></i>
+              <i class="fa-solid fa-users"></i>
             </span>
             <div>
               <div class="admin-kpi-value" id="kpiServicesUsers">0 / 0</div>
@@ -124,16 +119,16 @@
       <!-- Navigation Tabs -->
       <div class="admin-tabs" role="tablist" aria-label="Admin sections">
         <button class="admin-tab-btn active" data-tab="bookingsTab" type="button">
-          <i class="bi bi-clipboard2-pulse"></i> Service Completion &amp; Bookings
+          <i class="fa-solid fa-list-check"></i> Service Completion &amp; Bookings
         </button>
         <button class="admin-tab-btn" data-tab="servicesTab" type="button">
-          <i class="bi bi-gear-wide-connected"></i> Services &amp; Packages
+          <i class="fa-solid fa-gears"></i> Services &amp; Packages
         </button>
         <button class="admin-tab-btn" data-tab="usersTab" type="button">
-          <i class="bi bi-people"></i> User Management
+          <i class="fa-solid fa-users"></i> User Management
         </button>
         <button class="admin-tab-btn" data-tab="settingsTab" type="button">
-          <i class="bi bi-sliders"></i> Site &amp; Access Settings
+          <i class="fa-solid fa-sliders"></i> Site &amp; Access Settings
         </button>
       </div>
 
@@ -163,7 +158,7 @@
                 <option value="Completed">Completed</option>
               </select>
               <button class="btn btn-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#addBookingModal">
-                <i class="bi bi-plus-lg me-1"></i> Add Booking
+                <i class="fa-solid fa-plus me-1"></i> Add Booking
               </button>
             </div>
           </div>
@@ -197,7 +192,7 @@
               <p class="text-secondary small mb-0">Add new services, modify pricing/durations, or toggle availability.</p>
             </div>
             <button class="btn btn-primary btn-sm fw-semibold" id="openAddServiceBtn">
-              <i class="bi bi-plus-lg me-1"></i> Add New Service
+              <i class="fa-solid fa-plus me-1"></i> Add New Service
             </button>
           </div>
 
@@ -236,7 +231,7 @@
                 placeholder="Search users..."
               />
               <button class="btn btn-primary btn-sm fw-semibold" id="openAddUserBtn">
-                <i class="bi bi-person-plus me-1"></i> Add User
+                <i class="fa-solid fa-user-plus me-1"></i> Add User
               </button>
             </div>
           </div>
@@ -296,7 +291,7 @@
             </div>
             <div class="col-12 pt-2">
               <button type="submit" class="btn-brand">
-                <i class="bi bi-save me-1"></i> Save Site Settings
+                <i class="fa-solid fa-floppy-disk me-1"></i> Save Site Settings
               </button>
             </div>
           </form>
@@ -469,7 +464,7 @@
 
     <!-- Toast -->
     <div class="admin-toast" id="adminToast" role="status" aria-live="polite">
-      <i class="bi bi-check-circle-fill text-success"></i>
+      <i class="fa-solid fa-circle-check text-success"></i>
       <span id="adminToastMsg">Updated!</span>
     </div>
 
@@ -477,7 +472,7 @@
     <footer class="footer">
       <div class="footer-container">
         <div class="footer-about">
-          <h2><i class="bi bi-wrench-adjustable-circle text-primary"></i> Book My Service</h2>
+          <h2><i class="fa-solid fa-wrench text-primary"></i> Book My Service</h2>
           <p>Your vehicle, our care.</p>
           <p>Book reliable car and bike servicing, manage your appointments, and keep your vehicle running smoothly with Book My Service.</p>
         </div>
@@ -503,6 +498,7 @@
       </div>
     </footer>
 
+    <script src="/js/main.js"></script>
     <script src="/js/admin.js"></script>
   </body>
 </html>

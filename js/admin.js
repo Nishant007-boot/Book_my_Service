@@ -7,52 +7,7 @@ const STORAGE_KEYS = {
 
 const STAGES = ["Checking", "Servicing", "Finishing", "Completed"];
 
-const DEFAULT_BOOKINGS = [
-  {
-    id: "BK-101",
-    customer: "Nishanth",
-    phone: "0123456789",
-    vehicleNo: "TN56-AA-0001",
-    vehicleName: "Tata Tiago (2026)",
-    service: "Comprehensive Car Care",
-    date: "2026-12-01",
-    stage: "Servicing",
-    notes: "Routine 20,000 km checkup and AC filter cleaning.",
-  },
-  {
-    id: "BK-102",
-    customer: "Arjun Kumar",
-    phone: "9876543210",
-    vehicleNo: "TN58-BC-4421",
-    vehicleName: "Honda City (2023)",
-    service: "AC Service & Gas Refill",
-    date: "2026-12-01",
-    stage: "Checking",
-    notes: "Low cooling at idle.",
-  },
-  {
-    id: "BK-103",
-    customer: "Priya Sharma",
-    phone: "9123456780",
-    vehicleNo: "TN57-XY-8810",
-    vehicleName: "Royal Enfield Classic 350",
-    service: "Standard Bike Service",
-    date: "2026-12-01",
-    stage: "Finishing",
-    notes: "Chain lubrication and brake pad inspection.",
-  },
-  {
-    id: "BK-104",
-    customer: "Karthik R",
-    phone: "9988776655",
-    vehicleNo: "TN59-DE-1190",
-    vehicleName: "Hyundai Creta (2024)",
-    service: "Basic Car Service",
-    date: "2026-11-30",
-    stage: "Completed",
-    notes: "Engine oil replaced and washed.",
-  },
-];
+const DEFAULT_BOOKINGS = [];
 
 const DEFAULT_SERVICES = [
   { id: "SRV-1", name: "Basic Car Service", category: "Car Care", price: 2499, duration: "3 Hours", active: true, desc: "Engine oil, oil filter, air filter cleaning, wash." },
@@ -63,15 +18,10 @@ const DEFAULT_SERVICES = [
   { id: "SRV-6", name: "Deep Spa & Ceramic Polish", category: "Car Care", price: 2999, duration: "4 Hours", active: true, desc: "Interior sanitization, 3-step rubbing & wax." },
 ];
 
-const DEFAULT_USERS = [
-  { id: "00234", name: "Nishanth", email: "Nishanth@gmail.com", phone: "0123456789", role: "Customer", status: "Active" },
-  { id: "00235", name: "Arjun Kumar", email: "arjun@gmail.com", phone: "9876543210", role: "Customer", status: "Active" },
-  { id: "00236", name: "Priya Sharma", email: "priya@gmail.com", phone: "9123456780", role: "Customer", status: "Active" },
-  { id: "00001", name: "Admin Manager", email: "admin@admin", phone: "9000000001", role: "Admin", status: "Active" },
-];
+const DEFAULT_USERS = [];
 
 const DEFAULT_SETTINGS = {
-  stationName: "Honda Service Station — Book My Service",
+  stationName: "Honda Service Station â€” Book My Service",
   address: "Near Mattuthavani, Madurai, Tamil Nadu - 625006",
   supportEmail: "support@bookmyservice.com",
   bookingsOpen: true,
@@ -192,10 +142,10 @@ function renderBookings() {
         </td>
         <td class="text-nowrap">
           <button class="btn btn-sm btn-outline-primary me-1" data-view-booking="${escapeHtml(b.id)}" title="View Details">
-            <i class="bi bi-eye"></i>
+            <i class="fa-solid fa-eye"></i>
           </button>
           <button class="btn btn-sm btn-outline-danger" data-delete-booking="${escapeHtml(b.id)}" title="Delete Booking">
-            <i class="bi bi-trash"></i>
+            <i class="fa-solid fa-trash"></i>
           </button>
         </td>
       </tr>`
@@ -236,13 +186,13 @@ function renderServices() {
         </td>
         <td class="text-nowrap">
           <button class="btn btn-sm btn-outline-primary me-1" data-edit-service="${escapeHtml(s.id)}" title="Modify Service">
-            <i class="bi bi-pencil-square"></i>
+            <i class="fa-solid fa-pen-to-square"></i>
           </button>
           <button class="btn btn-sm btn-outline-secondary me-1" data-toggle-service="${escapeHtml(s.id)}" title="Toggle Visibility">
             <i class="bi ${s.active ? "bi-eye-slash" : "bi-eye"}"></i>
           </button>
           <button class="btn btn-sm btn-outline-danger" data-delete-service="${escapeHtml(s.id)}" title="Delete Service">
-            <i class="bi bi-trash"></i>
+            <i class="fa-solid fa-trash"></i>
           </button>
         </td>
       </tr>`
@@ -278,13 +228,13 @@ function renderUsers() {
         </td>
         <td class="text-nowrap">
           <button class="btn btn-sm btn-outline-primary me-1" data-edit-user="${escapeHtml(u.id)}" title="Edit User">
-            <i class="bi bi-pencil-square"></i>
+            <i class="fa-solid fa-pen-to-square"></i>
           </button>
           <button class="btn btn-sm btn-outline-warning me-1" data-toggle-user="${escapeHtml(u.id)}" title="Toggle Active/Blocked">
-            <i class="bi bi-shield-exclamation"></i>
+            <i class="fa-solid fa-user-shield"></i>
           </button>
           <button class="btn btn-sm btn-outline-danger" data-delete-user="${escapeHtml(u.id)}" title="Remove User">
-            <i class="bi bi-trash"></i>
+            <i class="fa-solid fa-trash"></i>
           </button>
         </td>
       </tr>`
@@ -295,7 +245,7 @@ function renderUsers() {
 function renderSettings() {
   document.getElementById("headerStationName").textContent = settings.stationName;
   document.getElementById("headerStationMeta").textContent =
-    `${settings.address} • Bookings: ${settings.bookingsOpen ? "Open" : "Paused"}`;
+    `${settings.address} â€¢ Bookings: ${settings.bookingsOpen ? "Open" : "Paused"}`;
   document.getElementById("settingStationName").value = settings.stationName;
   document.getElementById("settingSupportEmail").value = settings.supportEmail;
   document.getElementById("settingAddress").value = settings.address;
@@ -353,7 +303,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("viewBookingBody").innerHTML = `
         <div class="mb-2"><strong>Booking ID:</strong> ${escapeHtml(b.id)}</div>
         <div class="mb-2"><strong>Customer:</strong> ${escapeHtml(b.customer)} (${escapeHtml(b.phone)})</div>
-        <div class="mb-2"><strong>Vehicle:</strong> ${escapeHtml(b.vehicleName)} — ${escapeHtml(b.vehicleNo)}</div>
+        <div class="mb-2"><strong>Vehicle:</strong> ${escapeHtml(b.vehicleName)} â€” ${escapeHtml(b.vehicleNo)}</div>
         <div class="mb-2"><strong>Service Package:</strong> ${escapeHtml(b.service)}</div>
         <div class="mb-2"><strong>Scheduled Date:</strong> ${escapeHtml(b.date)}</div>
         <div class="mb-2"><strong>Current Stage:</strong> ${escapeHtml(b.stage)}</div>
@@ -543,19 +493,5 @@ document.addEventListener("DOMContentLoaded", () => {
     saveState(STORAGE_KEYS.settings, settings);
     renderSettings();
     showToast("Site & workshop settings saved");
-  });
-
-  // Reset Demo Data
-  document.getElementById("resetDemoBtn").addEventListener("click", () => {
-    bookings = structuredClone(DEFAULT_BOOKINGS);
-    services = structuredClone(DEFAULT_SERVICES);
-    users = structuredClone(DEFAULT_USERS);
-    settings = structuredClone(DEFAULT_SETTINGS);
-    saveState(STORAGE_KEYS.bookings, bookings);
-    saveState(STORAGE_KEYS.services, services);
-    saveState(STORAGE_KEYS.users, users);
-    saveState(STORAGE_KEYS.settings, settings);
-    renderAll();
-    showToast("Demo data restored");
   });
 });
