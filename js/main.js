@@ -94,8 +94,6 @@
     }
 
     // 5. Scroll To Top Button
-    const scrollBtn = document.createElement("button");
-    scrollBtn.type = "button";
     scrollBtn.className = "scroll-top-btn";
     scrollBtn.setAttribute("aria-label", "Scroll to top");
     scrollBtn.innerHTML = `<i class="fa-solid fa-arrow-up"></i>`;

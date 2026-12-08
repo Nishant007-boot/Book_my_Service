@@ -2,6 +2,13 @@
 document.addEventListener("DOMContentLoaded", () => {
   const loginForm = document.getElementById("loginForm");
   const message = document.getElementById("message");
+  const params = new URLSearchParams(window.location.search);
+  const requireAdmin = params.get("next") === "admin";
+
+  if (loginForm && message && requireAdmin) {
+    message.textContent = "Admin verification required to access Workshop Portal / Admin Panel.";
+    message.style.color = "#fbbf24";
+  }
 
   if (loginForm) {
     loginForm.addEventListener("submit", (event) => {
@@ -16,11 +23,12 @@ document.addEventListener("DOMContentLoaded", () => {
           "bms_current_user",
           JSON.stringify({ id: "00001", name: "Admin Manager", email: "admin@admin", role: "Admin" })
         );
-        message.textContent = "Admin login successful! Redirecting...";
+        sessionStorage.setItem("bms_admin_gate", "ok");
+        message.textContent = "Admin verified! Opening Admin Panel...";
         message.style.color = "#4ade80";
         setTimeout(() => {
           window.location.href = "/html/home.html";
-        }, 600);
+        }, 500);
         return;
       }
 
@@ -34,12 +42,20 @@ document.addEventListener("DOMContentLoaded", () => {
             message.style.color = "#f87171";
             return;
           }
+          if (requireAdmin && matched.role !== "Admin") {
+            message.textContent = "Access denied: Admin account required for Workshop Portal.";
+            message.style.color = "#f87171";
+            return;
+          }
           localStorage.setItem("bms_current_user", JSON.stringify(matched));
+          if (matched.role === "Admin") {
+            sessionStorage.setItem("bms_admin_gate", "ok");
+          }
           message.textContent = "Login successful! Redirecting...";
           message.style.color = "#4ade80";
           setTimeout(() => {
             window.location.href = matched.role === "Admin" ? "/html/home.html" : "/html/profile.html";
-          }, 600);
+          }, 500);
           return;
         }
       } catch {

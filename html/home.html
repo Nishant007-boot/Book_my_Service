@@ -13,8 +13,15 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
     <link rel="stylesheet" href="/css/admin.css" />
+    <script>
+      if (sessionStorage.getItem("bms_admin_gate") !== "ok") {
+        window.location.replace("/html/login.html?next=admin");
+      } else {
+        sessionStorage.removeItem("bms_admin_gate");
+      }
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <title>Admin Control Panel â€” Book My Service</title>
+    <title>Admin Control Panel &mdash; Book My Service</title>
   </head>
   <body>
     <!-- Navbar -->
@@ -45,7 +52,7 @@
           </ul>
           <div class="nav-actions">
             <a href="/html/booking.html" class="btn-nav-book">New Booking</a>
-            <a href="/html/login.html" class="btn btn-outline-white">Logout</a>
+            <a href="/html/login.html" id="adminLogoutBtn" class="btn btn-outline-white">Logout</a>
           </div>
         </div>
       </div>

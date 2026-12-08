@@ -264,6 +264,16 @@ function renderAll() {
 document.addEventListener("DOMContentLoaded", () => {
   renderAll();
 
+  const logoutBtn = document.getElementById("adminLogoutBtn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      sessionStorage.removeItem("bms_admin_gate");
+      localStorage.removeItem("bms_current_user");
+      window.location.href = "/html/login.html";
+    });
+  }
+
   // Tab switching
   document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
