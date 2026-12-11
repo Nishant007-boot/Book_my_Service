@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from rest_framework import serializers
 
-from .models import CustomerProfile
+from .models import CustomerProfile, ServicePackage
 
 
 class RegisterSerializer(serializers.Serializer):
@@ -52,4 +52,26 @@ class CustomerProfileSerializer(serializers.ModelSerializer):
             instance.user.last_name = parts[1] if len(parts) == 2 else ""
             instance.user.save(update_fields=("first_name", "last_name"))
         return super().update(instance, validated_data)
+
+
+class ServicePackageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ServicePackage
+        fields = (
+            "id",
+            "name",
+            "category",
+            "price",
+            "duration",
+            "description",
+            "active",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = ("id", "created_at", "updated_at")
+
+    def validate_price(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Price must be zero or greater.")
+        return value
 

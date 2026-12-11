@@ -1,6 +1,6 @@
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
-from rest_framework import status
+from rest_framework import status, viewsets
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -9,7 +9,28 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 
 from .models import CustomerProfile
-from .serializers import CustomerProfileSerializer, RegisterSerializer
+from .permissions import IsAdminUser
+from .serializers import (
+    CustomerProfileSerializer,
+    RegisterSerializer,
+    ServicePackageSerializer,
+)
+from .models import ServicePackage
+
+
+class ServicePackageViewSet(viewsets.ModelViewSet):
+    queryset = ServicePackage.objects.all()
+    serializer_class = ServicePackageSerializer
+
+    def get_queryset(self):
+        if self.action in {"list", "retrieve"}:
+            return ServicePackage.objects.filter(active=True)
+        return ServicePackage.objects.all()
+
+    def get_permissions(self):
+        if self.action in {"list", "retrieve"}:
+            return (AllowAny(),)
+        return (IsAdminUser(),)
 
 
 class RegisterView(APIView):
