@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from rest_framework.test import APITestCase
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from services.models import CustomerProfile
 
@@ -111,3 +112,22 @@ class AuthenticationTests(APITestCase):
         response = self.client.get("/api/auth/me/")
 
         self.assertEqual(response.status_code, 401)
+
+    def test_blocked_user_cannot_refresh_or_retain_access(self):
+        user = User.objects.create_user(
+            username="blocked-refresh@example.com",
+            email="blocked-refresh@example.com",
+            password="StrongPass123!",
+        )
+        profile = user.customer_profile
+        profile.status = CustomerProfile.Status.BLOCKED
+        profile.save(update_fields=("status",))
+        refresh = str(RefreshToken.for_user(user))
+
+        response = self.client.post(
+            "/api/auth/token/refresh/",
+            {"refresh": refresh},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 403)

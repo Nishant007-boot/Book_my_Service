@@ -52,3 +52,13 @@ class ProfileTests(APITestCase):
         response = self.client.get(f"/api/profile/{other_profile.id}/")
 
         self.assertEqual(response.status_code, 404)
+
+    def test_blocked_profile_and_dashboard_access_are_denied(self):
+        self.profile.status = "blocked"
+        self.profile.save(update_fields=("status",))
+
+        profile = self.client.get("/api/auth/me/")
+        dashboard = self.client.get("/api/dashboard/me/")
+
+        self.assertEqual(profile.status_code, 403)
+        self.assertEqual(dashboard.status_code, 403)

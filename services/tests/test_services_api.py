@@ -114,6 +114,17 @@ class ServiceApiTests(APITestCase):
         deleted = self.client.delete(f"/api/services/{self.active.id}/")
         self.assertIn(deleted.status_code, (403, 401))
 
+    def test_admin_can_list_and_retrieve_hidden_service(self):
+        self.authenticate(self.admin)
+
+        listed = self.client.get("/api/services/")
+        self.assertEqual(listed.status_code, 200)
+        names = [item["name"] for item in listed.json()]
+        self.assertIn("Hidden Bike Service", names)
+
+        detail = self.client.get(f"/api/services/{self.hidden.id}/")
+        self.assertEqual(detail.status_code, 200)
+
     def test_admin_cannot_create_negative_or_duplicate_service(self):
         self.authenticate(self.admin)
 

@@ -58,6 +58,17 @@ class ModelTests(TestCase):
         with self.assertRaises(ValidationError):
             negative.full_clean()
 
+    def test_zero_service_price_is_rejected(self):
+        zero = ServicePackage(
+            name="Free Service",
+            category="Car Care",
+            price="0.00",
+            duration="1 Hour",
+            description="Invalid",
+        )
+        with self.assertRaises(ValidationError):
+            zero.full_clean()
+
     def test_vehicle_registration_is_unique_per_customer(self):
         Vehicle.objects.create(
             customer=self.profile,

@@ -1,15 +1,17 @@
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from rest_framework import status, viewsets
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.generics import RetrieveUpdateAPIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+from rest_framework_simplejwt.exceptions import TokenError
 
 from .models import CustomerProfile
-from .permissions import IsAdminUser, IsOwnerOrAdmin
+from .permissions import IsActiveUser, IsAdminUser, IsOwnerOrAdmin
 from .serializers import (
     AdminUserSerializer,
     BookingSerializer,
@@ -28,7 +30,12 @@ class ServicePackageViewSet(viewsets.ModelViewSet):
     serializer_class = ServicePackageSerializer
 
     def get_queryset(self):
-        if self.action in {"list", "retrieve"}:
+        profile = getattr(self.request.user, "customer_profile", None)
+        is_admin = self.request.user.is_authenticated and (
+            self.request.user.is_staff
+            or (profile and profile.role == CustomerProfile.Role.ADMIN)
+        )
+        if self.action in {"list", "retrieve"} and not is_admin:
             return ServicePackage.objects.filter(active=True)
         return ServicePackage.objects.all()
 
@@ -84,7 +91,7 @@ class BookingViewSet(viewsets.ModelViewSet):
 
 
 class CustomerDashboardView(APIView):
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (IsActiveUser,)
 
     def get(self, request):
         profile = request.user.customer_profile
@@ -211,10 +218,26 @@ class RefreshView(APIView):
     permission_classes = (AllowAny,)
 
     def post(self, request):
+        raw_refresh = str(request.data.get("refresh", ""))
+        try:
+            token = RefreshToken(raw_refresh)
+            user = User.objects.select_related("customer_profile").get(
+                pk=token.get("user_id")
+            )
+            if user.customer_profile.status == CustomerProfile.Status.BLOCKED:
+                return Response(
+                    {"detail": "Your account is currently blocked."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+        except (User.DoesNotExist, TokenError, KeyError, ValueError):
+            return Response(
+                {"detail": "Invalid refresh token."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
         serializer = TokenRefreshSerializer(data=request.data)
         try:
             serializer.is_valid(raise_exception=True)
-        except Exception:
+        except (TokenError, ValidationError):
             return Response(
                 {"detail": "Invalid refresh token."},
                 status=status.HTTP_401_UNAUTHORIZED,
@@ -235,7 +258,7 @@ class LogoutView(APIView):
         try:
             token = RefreshToken(refresh)
             token.blacklist()
-        except Exception:
+        except (TokenError, ValidationError):
             return Response(
                 {"detail": "Invalid refresh token."},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -245,7 +268,7 @@ class LogoutView(APIView):
 
 class CurrentUserView(RetrieveUpdateAPIView):
     serializer_class = CustomerProfileSerializer
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (IsActiveUser,)
 
     def get_object(self):
         return self.request.user.customer_profile
@@ -253,7 +276,7 @@ class CurrentUserView(RetrieveUpdateAPIView):
 
 class ProfileView(RetrieveUpdateAPIView):
     serializer_class = CustomerProfileSerializer
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (IsActiveUser,)
 
     def get_object(self):
         return self.request.user.customer_profile

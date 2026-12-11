@@ -42,3 +42,10 @@ class FrontendContractTests(SimpleTestCase):
     def test_admin_page_has_no_sessionstorage_gate(self):
         content = (self.base_dir / "html/home.html").read_text(encoding="utf-8")
         self.assertNotIn("bms_admin_gate", content)
+
+    def test_api_client_clears_auth_and_redirects_on_final_401(self):
+        content = (self.base_dir / "js/api-client.js").read_text(encoding="utf-8")
+        self.assertIn("response.status === 401", content)
+        self.assertIn("!getRefreshToken()", content)
+        self.assertIn("clearAuth();", content)
+        self.assertIn('window.location.href = "/html/login.html"', content)

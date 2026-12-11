@@ -67,8 +67,8 @@ class ServicePackage(models.Model):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=Q(price__gte=0),
-                name="service_price_must_not_be_negative",
+                condition=Q(price__gt=0),
+                name="service_price_must_be_positive",
             )
         ]
         ordering = ("name",)

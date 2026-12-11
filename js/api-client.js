@@ -68,6 +68,11 @@
         throw new Error("Your session has expired. Sign in again.");
       }
     }
+    if (response.status === 401) {
+      if (!getRefreshToken()) clearAuth();
+      clearAuth();
+      window.location.href = "/html/login.html";
+    }
     return parseResponse(response);
   }
 
