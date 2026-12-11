@@ -11,12 +11,15 @@ from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from .models import CustomerProfile
 from .permissions import IsAdminUser, IsOwnerOrAdmin
 from .serializers import (
+    AdminUserSerializer,
     BookingSerializer,
     CustomerProfileSerializer,
     RegisterSerializer,
     ServicePackageSerializer,
+    SiteSettingSerializer,
 )
 from .models import Booking, ServicePackage
+from .models import SiteSetting
 from rest_framework.decorators import action
 
 
@@ -100,6 +103,49 @@ class CustomerDashboardView(APIView):
                 "active": active,
                 "completed": completed,
                 "recent": recent,
+            }
+        )
+
+
+class AdminUserViewSet(viewsets.ModelViewSet):
+    queryset = User.objects.select_related("customer_profile").all()
+    serializer_class = AdminUserSerializer
+    permission_classes = (IsAdminUser,)
+
+
+class SiteSettingView(RetrieveUpdateAPIView):
+    serializer_class = SiteSettingSerializer
+    permission_classes = (IsAdminUser,)
+
+    def get_object(self):
+        return SiteSetting.load()
+
+
+class AdminDashboardView(APIView):
+    permission_classes = (IsAdminUser,)
+
+    def get(self, request):
+        bookings = Booking.objects.all()
+        return Response(
+            {
+                "total_bookings": bookings.count(),
+                "active_bookings": bookings.exclude(
+                    stage=Booking.Stage.COMPLETED
+                ).count(),
+                "completed_bookings": bookings.filter(
+                    stage=Booking.Stage.COMPLETED
+                ).count(),
+                "total_services": ServicePackage.objects.count(),
+                "total_users": User.objects.count(),
+                "stage_counts": {
+                    stage: bookings.filter(stage=stage).count()
+                    for stage in (
+                        Booking.Stage.CHECKING,
+                        Booking.Stage.SERVICING,
+                        Booking.Stage.FINISHING,
+                        Booking.Stage.COMPLETED,
+                    )
+                },
             }
         )
 

@@ -3,7 +3,9 @@ from rest_framework import serializers
 
 from datetime import date
 
-from .models import Booking, CustomerProfile, ServicePackage, Vehicle
+from django.contrib.auth.models import User
+
+from .models import Booking, CustomerProfile, ServicePackage, SiteSetting, Vehicle
 
 
 class RegisterSerializer(serializers.Serializer):
@@ -177,4 +179,125 @@ class BookingSerializer(serializers.ModelSerializer):
             }
         )
         return data
+
+
+class AdminUserSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(write_only=True)
+    phone = serializers.CharField(required=False, allow_blank=True)
+    address = serializers.CharField(required=False, allow_blank=True)
+    role = serializers.ChoiceField(
+        choices=CustomerProfile.Role.choices,
+        required=False,
+    )
+    status = serializers.ChoiceField(
+        choices=CustomerProfile.Status.choices,
+        required=False,
+    )
+    password = serializers.CharField(write_only=True, required=False, allow_blank=True)
+
+    class Meta:
+        model = User
+        fields = (
+            "id",
+            "name",
+            "email",
+            "password",
+            "phone",
+            "address",
+            "role",
+            "status",
+        )
+        read_only_fields = ("id",)
+
+    def validate_email(self, value):
+        email = value.strip().lower()
+        qs = User.objects.filter(email__iexact=email)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("An account with this email already exists.")
+        return email
+
+    def to_representation(self, instance):
+        profile = instance.customer_profile
+        return {
+            "id": instance.id,
+            "name": instance.get_full_name() or instance.email,
+            "email": instance.email,
+            "phone": profile.phone,
+            "address": profile.address,
+            "role": profile.role,
+            "status": profile.status,
+        }
+
+    def create(self, validated_data):
+        name = validated_data.pop("name")
+        phone = validated_data.pop("phone", "")
+        address = validated_data.pop("address", "")
+        role = validated_data.pop("role", CustomerProfile.Role.CUSTOMER)
+        status_value = validated_data.pop("status", CustomerProfile.Status.ACTIVE)
+        password = validated_data.pop("password", "")
+        email = validated_data["email"]
+        parts = name.strip().split(" ", 1)
+        user = User.objects.create_user(
+            username=email,
+            email=email,
+            password=password or "StrongPass123!",
+            first_name=parts[0],
+            last_name=parts[1] if len(parts) == 2 else "",
+        )
+        profile = user.customer_profile
+        profile.phone = phone
+        profile.address = address
+        profile.role = role
+        profile.status = status_value
+        profile.save()
+        return user
+
+    def update(self, instance, validated_data):
+        name = validated_data.pop("name", None)
+        phone = validated_data.pop("phone", None)
+        address = validated_data.pop("address", None)
+        role = validated_data.pop("role", None)
+        status_value = validated_data.pop("status", None)
+        password = validated_data.pop("password", None)
+
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+        if name is not None:
+            parts = name.strip().split(" ", 1)
+            instance.first_name = parts[0]
+            instance.last_name = parts[1] if len(parts) == 2 else ""
+        if password:
+            instance.set_password(password)
+        instance.save()
+
+        profile = instance.customer_profile
+        if phone is not None:
+            profile.phone = phone
+        if address is not None:
+            profile.address = address
+        if role is not None:
+            profile.role = role
+        if status_value is not None:
+            profile.status = status_value
+        profile.save()
+        return instance
+
+
+class SiteSettingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SiteSetting
+        fields = (
+            "station_name",
+            "address",
+            "support_email",
+            "bookings_open",
+            "maintenance_mode",
+        )
+
+    def validate_address(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Address is required.")
+        return value.strip()
 
