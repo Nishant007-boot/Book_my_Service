@@ -2,7 +2,9 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from .views import (
+    BookingViewSet,
     CurrentUserView,
+    CustomerDashboardView,
     LoginView,
     LogoutView,
     ProfileView,
@@ -13,6 +15,7 @@ from .views import (
 
 router = DefaultRouter()
 router.register("services", ServicePackageViewSet, basename="service")
+router.register("bookings", BookingViewSet, basename="booking")
 
 
 urlpatterns = [
@@ -22,6 +25,7 @@ urlpatterns = [
     path("auth/logout/", LogoutView.as_view()),
     path("auth/me/", CurrentUserView.as_view()),
     path("profile/me/", ProfileView.as_view()),
+    path("dashboard/me/", CustomerDashboardView.as_view()),
 ]
 
 urlpatterns += router.urls

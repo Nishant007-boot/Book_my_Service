@@ -1,7 +1,9 @@
 from django.contrib.auth.models import User
 from rest_framework import serializers
 
-from .models import CustomerProfile, ServicePackage
+from datetime import date
+
+from .models import Booking, CustomerProfile, ServicePackage, Vehicle
 
 
 class RegisterSerializer(serializers.Serializer):
@@ -74,4 +76,105 @@ class ServicePackageSerializer(serializers.ModelSerializer):
         if value < 0:
             raise serializers.ValidationError("Price must be zero or greater.")
         return value
+
+
+class BookingSerializer(serializers.ModelSerializer):
+    vehicle_registration = serializers.CharField(write_only=True)
+    vehicle_make = serializers.CharField(write_only=True)
+    vehicle_model_year = serializers.CharField(write_only=True)
+
+    class Meta:
+        model = Booking
+        fields = (
+            "id",
+            "reference",
+            "customer",
+            "vehicle",
+            "service",
+            "vehicle_registration",
+            "vehicle_make",
+            "vehicle_model_year",
+            "requested_date",
+            "notes",
+            "stage",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = (
+            "id",
+            "reference",
+            "customer",
+            "vehicle",
+            "created_at",
+            "updated_at",
+        )
+
+    def validate_requested_date(self, value):
+        if value < date.today():
+            raise serializers.ValidationError("Requested date cannot be in the past.")
+        return value
+
+    def validate_notes(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Please describe the vehicle service or problem.")
+        return value.strip()
+
+    def validate_service(self, value):
+        if not value.active:
+            raise serializers.ValidationError("This service package is not currently available.")
+        return value
+
+    def validate(self, attrs):
+        request = self.context.get("request")
+        if request and "stage" in attrs:
+            profile = getattr(request.user, "customer_profile", None)
+            is_admin = request.user.is_staff or (
+                profile and profile.role == CustomerProfile.Role.ADMIN
+            )
+            if not is_admin:
+                raise serializers.ValidationError(
+                    {"stage": "Customers cannot change booking stage."}
+                )
+        return attrs
+
+    def create(self, validated_data):
+        vehicle_registration = validated_data.pop("vehicle_registration")
+        vehicle_make = validated_data.pop("vehicle_make")
+        vehicle_model_year = validated_data.pop("vehicle_model_year")
+        profile = self.context["request"].user.customer_profile
+        vehicle, _ = Vehicle.objects.get_or_create(
+            customer=profile,
+            registration_number=vehicle_registration.strip().upper(),
+            defaults={
+                "make_name": vehicle_make.strip(),
+                "model_year": vehicle_model_year.strip(),
+            },
+        )
+        if vehicle.make_name != vehicle_make.strip():
+            vehicle.make_name = vehicle_make.strip()
+            vehicle.model_year = vehicle_model_year.strip()
+            vehicle.save(update_fields=("make_name", "model_year"))
+        return Booking.objects.create(
+            customer=profile,
+            vehicle=vehicle,
+            **validated_data,
+        )
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data.update(
+            {
+                "customer": instance.customer.user.get_full_name()
+                or instance.customer.user.email,
+                "customer_email": instance.customer.user.email,
+                "customer_phone": instance.customer.phone,
+                "vehicle_registration": instance.vehicle.registration_number,
+                "vehicle_name": instance.vehicle.make_name,
+                "vehicle_make": instance.vehicle.make_name,
+                "vehicle_model_year": instance.vehicle.model_year,
+                "service_name": instance.service.name,
+                "service": instance.service.id,
+            }
+        )
+        return data
 

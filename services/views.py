@@ -9,13 +9,15 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 
 from .models import CustomerProfile
-from .permissions import IsAdminUser
+from .permissions import IsAdminUser, IsOwnerOrAdmin
 from .serializers import (
+    BookingSerializer,
     CustomerProfileSerializer,
     RegisterSerializer,
     ServicePackageSerializer,
 )
-from .models import ServicePackage
+from .models import Booking, ServicePackage
+from rest_framework.decorators import action
 
 
 class ServicePackageViewSet(viewsets.ModelViewSet):
@@ -31,6 +33,75 @@ class ServicePackageViewSet(viewsets.ModelViewSet):
         if self.action in {"list", "retrieve"}:
             return (AllowAny(),)
         return (IsAdminUser(),)
+
+
+class BookingViewSet(viewsets.ModelViewSet):
+    serializer_class = BookingSerializer
+
+    def get_queryset(self):
+        profile = getattr(self.request.user, "customer_profile", None)
+        if self.request.user.is_authenticated and (
+            self.request.user.is_staff
+            or (profile and profile.role == CustomerProfile.Role.ADMIN)
+        ):
+            return Booking.objects.select_related(
+                "customer__user",
+                "vehicle",
+                "service",
+            ).all()
+        if profile:
+            return Booking.objects.select_related(
+                "customer__user",
+                "vehicle",
+                "service",
+            ).filter(customer=profile)
+        return Booking.objects.none()
+
+    def get_permissions(self):
+        if self.action == "list":
+            return (IsAdminUser(),)
+        if self.action == "create":
+            return (IsAuthenticated(),)
+        return (IsAuthenticated(), IsOwnerOrAdmin())
+
+    def perform_create(self, serializer):
+        profile = self.request.user.customer_profile
+        if profile.status != CustomerProfile.Status.ACTIVE:
+            from rest_framework.exceptions import PermissionDenied
+
+            raise PermissionDenied("Your account is currently blocked.")
+        serializer.save()
+
+    @action(detail=False, methods=["get"], url_path="me")
+    def me(self, request):
+        profile = request.user.customer_profile
+        bookings = self.get_queryset().filter(customer=profile)
+        serializer = self.get_serializer(bookings, many=True)
+        return Response(serializer.data)
+
+
+class CustomerDashboardView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        profile = request.user.customer_profile
+        bookings = Booking.objects.filter(customer=profile)
+        total = bookings.count()
+        active = bookings.exclude(stage=Booking.Stage.COMPLETED).count()
+        completed = bookings.filter(stage=Booking.Stage.COMPLETED).count()
+        recent = BookingSerializer(
+            bookings.order_by("-created_at")[:5],
+            many=True,
+            context={"request": request},
+        ).data
+        return Response(
+            {
+                "total": total,
+                "active": active,
+                "completed": completed,
+                "recent": recent,
+            }
+        )
 
 
 class RegisterView(APIView):
