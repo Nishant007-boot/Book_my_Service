@@ -21,11 +21,10 @@ class ModelTests(TestCase):
             email="customer@example.com",
             password="StrongPass123!",
         )
-        self.profile = CustomerProfile.objects.create(
-            user=self.user,
-            phone="9876543210",
-            address="Dindigul",
-        )
+        self.profile = self.user.customer_profile
+        self.profile.phone = "9876543210"
+        self.profile.address = "Dindigul"
+        self.profile.save(update_fields=("phone", "address"))
 
     def test_customer_profile_is_one_to_one_with_user(self):
         self.assertEqual(self.profile.user, self.user)
