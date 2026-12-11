@@ -1,507 +1,382 @@
-const STORAGE_KEYS = {
-  bookings: "bms_admin_bookings",
-  services: "bms_admin_services",
-  users: "bms_admin_users",
-  settings: "bms_admin_settings",
-};
-
-const STAGES = ["Checking", "Servicing", "Finishing", "Completed"];
-
-const DEFAULT_BOOKINGS = [];
-
-const DEFAULT_SERVICES = [
-  { id: "SRV-1", name: "Basic Car Service", category: "Car Care", price: 2499, duration: "3 Hours", active: true, desc: "Engine oil, oil filter, air filter cleaning, wash." },
-  { id: "SRV-2", name: "Comprehensive Car Care", category: "Car Care", price: 4499, duration: "5 Hours", active: true, desc: "Synthetic oil, all filters, brake cleaning, OBD-II scan." },
-  { id: "SRV-3", name: "AC Service & Gas Refill", category: "AC & Diagnostics", price: 1899, duration: "2 Hours", active: true, desc: "AC gas top-up, condenser wash, vent test." },
-  { id: "SRV-4", name: "Standard Bike Service", category: "Bike & Scooter", price: 799, duration: "90 Mins", active: true, desc: "Oil change, chain lube, brake tune-up, foam wash." },
-  { id: "SRV-5", name: "Engine & Brake Diagnostics", category: "AC & Diagnostics", price: 1299, duration: "2 Hours", active: true, desc: "ECU fault scan, brake & suspension check." },
-  { id: "SRV-6", name: "Deep Spa & Ceramic Polish", category: "Car Care", price: 2999, duration: "4 Hours", active: true, desc: "Interior sanitization, 3-step rubbing & wax." },
-];
-
-const DEFAULT_USERS = [];
-
-const DEFAULT_SETTINGS = {
-  stationName: "Honda Service Station â€” Book My Service",
-  address: "Near Mattuthavani, Madurai, Tamil Nadu - 625006",
-  supportEmail: "support@bookmyservice.com",
-  bookingsOpen: true,
-  maintenanceMode: false,
-};
-
-function loadState(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : structuredClone(fallback);
-  } catch {
-    return structuredClone(fallback);
+/* Admin Control Panel API Integration */
+document.addEventListener("DOMContentLoaded", async () => {
+  if (!bmsApi.getAccessToken()) {
+    window.location.replace("/html/login.html?next=admin");
+    return;
   }
-}
 
-function saveState(key, data) {
-  localStorage.setItem(key, JSON.stringify(data));
-}
+  try {
+    const current = await bmsApi.getCurrentUser();
+    if (current.role !== "admin") {
+      window.location.replace("/html/profile.html");
+      return;
+    }
+  } catch {
+    window.location.replace("/html/login.html?next=admin");
+    return;
+  }
 
-let bookings = loadState(STORAGE_KEYS.bookings, DEFAULT_BOOKINGS);
-let services = loadState(STORAGE_KEYS.services, DEFAULT_SERVICES);
-let users = loadState(STORAGE_KEYS.users, DEFAULT_USERS);
-let settings = loadState(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
-
-function escapeHtml(str) {
-  return String(str ?? "")
+  const escapeHtml = (value) => String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-}
 
-function showToast(message) {
-  const toast = document.getElementById("adminToast");
-  const msg = document.getElementById("adminToastMsg");
-  if (!toast || !msg) return;
-  msg.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
-}
-
-function stageBadgeHtml(stage) {
-  const idx = STAGES.indexOf(stage);
-  const clsMap = {
-    Checking: "stage-checking",
-    Servicing: "stage-servicing",
-    Finishing: "stage-finishing",
-    Completed: "stage-completed",
-  };
-  const iconMap = {
-    Checking: "bi-search",
-    Servicing: "bi-wrench-adjustable",
-    Finishing: "bi-stars",
-    Completed: "bi-check-circle-fill",
-  };
-  const dots = STAGES.map((s, i) => {
-    const filled = i <= idx ? `filled-${stage.toLowerCase()}` : "";
-    return `<span class="stage-dot ${filled}" title="${s}"></span>`;
-  }).join("");
-
-  return `
-    <span class="stage-badge ${clsMap[stage] || "stage-checking"}">
-      <i class="bi ${iconMap[stage] || "bi-circle"}"></i> ${escapeHtml(stage)}
-    </span>
-    <div class="stage-stepper">${dots}</div>
-  `;
-}
-
-function renderKPIs() {
-  const total = bookings.length;
-  const completed = bookings.filter((b) => b.stage === "Completed").length;
-  const active = total - completed;
-  document.getElementById("kpiTotalBookings").textContent = total;
-  document.getElementById("kpiActiveJobs").textContent = active;
-  document.getElementById("kpiCompletedJobs").textContent = completed;
-  document.getElementById("kpiServicesUsers").textContent = `${services.length} / ${users.length}`;
-}
-
-function renderBookings() {
-  const tbody = document.getElementById("bookingsTableBody");
-  const query = document.getElementById("bookingSearch").value.trim().toLowerCase();
-  const stageFilter = document.getElementById("stageFilter").value;
-
-  const filtered = bookings.filter((b) => {
-    const matchesStage = stageFilter === "all" || b.stage === stageFilter;
-    const hay = `${b.id} ${b.customer} ${b.vehicleNo} ${b.vehicleName} ${b.service}`.toLowerCase();
-    return matchesStage && hay.includes(query);
-  });
-
-  if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="text-center text-secondary py-4">No bookings match your filter.</td></tr>`;
-    return;
+  function showToast(message) {
+    const toast = document.getElementById("adminToast");
+    const text = document.getElementById("adminToastMsg");
+    if (!toast || !text) return;
+    text.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(window.__adminToastTimer);
+    window.__adminToastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
   }
 
-  tbody.innerHTML = filtered
-    .map(
-      (b) => `
+  async function loadDashboard() {
+    const data = await bmsApi.apiRequest("/api/dashboard/admin/");
+    document.getElementById("kpiTotalBookings").textContent = data.total_bookings;
+    document.getElementById("kpiActiveJobs").textContent = data.active_bookings;
+    document.getElementById("kpiCompletedJobs").textContent = data.completed_bookings;
+  }
+
+  async function loadBookings() {
+    const bookings = await bmsApi.apiRequest("/api/bookings/");
+    document.getElementById("kpiTotalBookings").textContent = bookings.length;
+    document.getElementById("kpiActiveJobs").textContent =
+      bookings.filter((booking) => booking.stage !== "completed").length;
+    document.getElementById("kpiCompletedJobs").textContent =
+      bookings.filter((booking) => booking.stage === "completed").length;
+    renderBookings(bookings);
+  }
+
+  function stageBadge(stage) {
+    const label = stage.charAt(0).toUpperCase() + stage.slice(1);
+    return `<span class="stage-badge stage-${stage}">${escapeHtml(label)}</span>`;
+  }
+
+  function renderBookings(bookings) {
+    const query = document.getElementById("bookingSearch").value.trim().toLowerCase();
+    const stage = document.getElementById("stageFilter").value;
+    const filtered = bookings.filter((booking) => {
+      const matchesStage = stage === "all" || booking.stage === stage;
+      const haystack = [
+        booking.reference,
+        booking.customer,
+        booking.vehicle_registration,
+        booking.vehicle_name,
+        booking.service_name,
+      ].join(" ").toLower();
+      return matchesStage && haystack.includes(query);
+    });
+    const tbody = document.getElementById("bookingsTableBody");
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-secondary py-4">No bookings match your filter.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.map((booking) => `
       <tr>
-        <td class="fw-bold">${escapeHtml(b.id)}</td>
+        <td class="fw-bold">${escapeHtml(booking.reference)}</td>
+        <td><div class="fw-semibold">${escapeHtml(booking.customer)}</div><div class="text-secondary small">${escapeHtml(booking.customer_phone || "")}</div></td>
+        <td><div class="fw-semibold">${escapeHtml(booking.vehicle_name)}</div><div class="text-secondary small">${escapeHtml(booking.vehicle_registration)}</div></td>
+        <td>${escapeHtml(booking.service_name)}</td>
+        <td class="text-nowrap">${escapeHtml(booking.requested_date)}</td>
+        <td>${stageBadge(booking.stage)}</td>
         <td>
-          <div class="fw-semibold">${escapeHtml(b.customer)}</div>
-          <div class="text-secondary small">${escapeHtml(b.phone)}</div>
-        </td>
-        <td>
-          <div class="fw-semibold">${escapeHtml(b.vehicleName)}</div>
-          <div class="text-secondary small">${escapeHtml(b.vehicleNo)}</div>
-        </td>
-        <td>${escapeHtml(b.service)}</td>
-        <td class="text-nowrap">${escapeHtml(b.date)}</td>
-        <td>${stageBadgeHtml(b.stage)}</td>
-        <td>
-          <select class="form-select stage-select" data-booking-id="${escapeHtml(b.id)}" aria-label="Update completion stage">
-            ${STAGES.map(
-              (s) => `<option value="${s}" ${b.stage === s ? "selected" : ""}>${s}</option>`
+          <select class="form-select stage-select" data-booking-id="${booking.id}" aria-label="Update booking stage">
+            ${["checking", "servicing", "finishing", "completed"].map((value) =>
+              `<option value="${value}" ${booking.stage === value ? "selected" : ""}>${value.charAt(0).toUpperCase() + value.slice(1)}</option>`
             ).join("")}
           </select>
         </td>
         <td class="text-nowrap">
-          <button class="btn btn-sm btn-outline-primary me-1" data-view-booking="${escapeHtml(b.id)}" title="View Details">
-            <i class="fa-solid fa-eye"></i>
-          </button>
-          <button class="btn btn-sm btn-outline-danger" data-delete-booking="${escapeHtml(b.id)}" title="Delete Booking">
-            <i class="fa-solid fa-trash"></i>
-          </button>
+          <button class="btn btn-sm btn-outline-primary me-1" data-view-booking="${booking.id}" title="View details"><i class="fa-solid fa-eye"></i></button>
+          <button class="btn btn-sm btn-outline-danger" data-delete-booking="${booking.id}" title="Delete booking"><i class="fa-solid fa-trash"></i></button>
         </td>
-      </tr>`
-    )
-    .join("");
-}
-
-function renderServices() {
-  const tbody = document.getElementById("servicesTableBody");
-  const abSelect = document.getElementById("abService");
-  if (abSelect) {
-    abSelect.innerHTML = services
-      .filter((s) => s.active)
-      .map((s) => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} (&#8377;${s.price})</option>`)
-      .join("");
+      </tr>`).join("");
   }
 
-  if (!services.length) {
-    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-secondary py-4">No services configured.</td></tr>`;
-    return;
+  async function loadServices() {
+    const services = await bmsApi.apiRequest("/api/services/?all=true");
+    renderServices(services);
   }
 
-  tbody.innerHTML = services
-    .map(
-      (s) => `
+  function renderServices(services) {
+    const tbody = document.getElementById("servicesTableBody");
+    if (!services.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-4">No services configured.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = services.map((service) => `
       <tr>
-        <td>
-          <div class="fw-semibold">${escapeHtml(s.name)}</div>
-          <div class="text-secondary small">${escapeHtml(s.desc)}</div>
-        </td>
-        <td><span class="badge bg-light text-dark border">${escapeHtml(s.category)}</span></td>
-        <td class="fw-bold">&#8377;${Number(s.price).toLocaleString("en-IN")}</td>
-        <td>${escapeHtml(s.duration)}</td>
-        <td>
-          <span class="stage-badge ${s.active ? "user-active" : "user-blocked"}">
-            ${s.active ? "Active" : "Hidden"}
-          </span>
-        </td>
+        <td><div class="fw-semibold">${escapeHtml(service.name)}</div><div class="text-secondary small">${escapeHtml(service.description)}</div></td>
+        <td><span class="badge bg-light text-dark border">${escapeHtml(service.category)}</span></td>
+        <td class="fw-bold">&#8377;${Number(service.price).toLocaleString("en-IN")}</td>
+        <td>${escapeHtml(service.duration)}</td>
+        <td><span class="stage-badge ${service.active ? "user-active" : "user-blocked"}">${service.active ? "Active" : "Hidden"}</span></td>
         <td class="text-nowrap">
-          <button class="btn btn-sm btn-outline-primary me-1" data-edit-service="${escapeHtml(s.id)}" title="Modify Service">
-            <i class="fa-solid fa-pen-to-square"></i>
-          </button>
-          <button class="btn btn-sm btn-outline-secondary me-1" data-toggle-service="${escapeHtml(s.id)}" title="Toggle Visibility">
-            <i class="bi ${s.active ? "bi-eye-slash" : "bi-eye"}"></i>
-          </button>
-          <button class="btn btn-sm btn-outline-danger" data-delete-service="${escapeHtml(s.id)}" title="Delete Service">
-            <i class="fa-solid fa-trash"></i>
-          </button>
+          <button class="btn btn-sm btn-outline-primary me-1" data-edit-service="${service.id}" title="Edit service"><i class="fa-solid fa-pen-to-square"></i></button>
+          <button class="btn btn-sm btn-outline-danger" data-delete-service="${service.id}" title="Delete service"><i class="fa-solid fa-trash"></i></button>
         </td>
-      </tr>`
-    )
-    .join("");
-}
-
-function renderUsers() {
-  const tbody = document.getElementById("usersTableBody");
-  const query = document.getElementById("userSearch").value.trim().toLowerCase();
-  const filtered = users.filter((u) =>
-    `${u.id} ${u.name} ${u.email} ${u.phone} ${u.role}`.toLowerCase().includes(query)
-  );
-
-  if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-secondary py-4">No users found.</td></tr>`;
-    return;
+      </tr>`).join("");
   }
 
-  tbody.innerHTML = filtered
-    .map(
-      (u) => `
+  async function loadUsers() {
+    const users = await bmsApi.apiRequest("/api/users/");
+    document.getElementById("kpiServicesUsers").textContent =
+      `${document.querySelectorAll("#servicesTableBody tr").length} / ${users.length}`;
+    renderUsers(users);
+  }
+
+  function renderUsers(users) {
+    const query = document.getElementById("userSearch").value.trim().toLowerCase();
+    const filtered = users.filter((user) =>
+      [user.id, user.name, user.email, user.phone, user.role].join(" ").toLower().includes(query)
+    );
+    const tbody = document.getElementById("usersTableBody");
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-secondary py-4">No users found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.map((user) => `
       <tr>
-        <td class="fw-semibold">#${escapeHtml(u.id)}</td>
-        <td class="fw-semibold">${escapeHtml(u.name)}</td>
-        <td>${escapeHtml(u.email)}</td>
-        <td>${escapeHtml(u.phone)}</td>
-        <td><span class="badge bg-light text-dark border">${escapeHtml(u.role)}</span></td>
-        <td>
-          <span class="stage-badge ${u.status === "Active" ? "user-active" : "user-blocked"}">
-            ${escapeHtml(u.status)}
-          </span>
-        </td>
+        <td class="fw-semibold">#${escapeHtml(user.id)}</td>
+        <td class="fw-semibold">${escapeHtml(user.name)}</td>
+        <td>${escapeHtml(user.email)}</td>
+        <td>${escapeHtml(user.phone)}</td>
+        <td><span class="badge bg-light text-dark border">${escapeHtml(user.role)}</span></td>
+        <td><span class="stage-badge ${user.status === "active" ? "user-active" : "user-blocked"}">${user.status === "active" ? "Active" : "Blocked"}</span></td>
         <td class="text-nowrap">
-          <button class="btn btn-sm btn-outline-primary me-1" data-edit-user="${escapeHtml(u.id)}" title="Edit User">
-            <i class="fa-solid fa-pen-to-square"></i>
-          </button>
-          <button class="btn btn-sm btn-outline-warning me-1" data-toggle-user="${escapeHtml(u.id)}" title="Toggle Active/Blocked">
-            <i class="fa-solid fa-user-shield"></i>
-          </button>
-          <button class="btn btn-sm btn-outline-danger" data-delete-user="${escapeHtml(u.id)}" title="Remove User">
-            <i class="fa-solid fa-trash"></i>
-          </button>
+          <button class="btn btn-sm btn-outline-primary me-1" data-edit-user="${user.id}" title="Edit user"><i class="fa-solid fa-pen-to-square"></i></button>
+          <button class="btn btn-sm btn-outline-danger" data-delete-user="${user.id}" title="Delete user"><i class="fa-solid fa-trash"></i></button>
         </td>
-      </tr>`
-    )
-    .join("");
-}
-
-function renderSettings() {
-  document.getElementById("headerStationName").textContent = settings.stationName;
-  document.getElementById("headerStationMeta").textContent =
-    `${settings.address} â€¢ Bookings: ${settings.bookingsOpen ? "Open" : "Paused"}`;
-  document.getElementById("settingStationName").value = settings.stationName;
-  document.getElementById("settingSupportEmail").value = settings.supportEmail;
-  document.getElementById("settingAddress").value = settings.address;
-  document.getElementById("settingBookingsOpen").checked = Boolean(settings.bookingsOpen);
-  document.getElementById("settingMaintenanceMode").checked = Boolean(settings.maintenanceMode);
-}
-
-function renderAll() {
-  renderKPIs();
-  renderBookings();
-  renderServices();
-  renderUsers();
-  renderSettings();
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  renderAll();
-
-  const logoutBtn = document.getElementById("adminLogoutBtn");
-  if (logoutBtn) {
-    logoutBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      sessionStorage.removeItem("bms_admin_gate");
-      localStorage.removeItem("bms_current_user");
-      window.location.href = "/html/login.html";
-    });
+      </tr>`).join("");
   }
 
-  // Tab switching
-  document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".admin-tab-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
+  async function loadSettings() {
+    const settings = await bmsApi.apiRequest("/api/settings/");
+    document.getElementById("headerStationName").textContent = settings.station_name;
+    document.getElementById("headerStationMeta").textContent =
+      `${settings.address} • Bookings: ${settings.bookings_open ? "Open" : "Paused"}`;
+    document.getElementById("settingStationName").value = settings.station_name;
+    document.getElementById("settingSupportEmail").value = settings.support_email;
+    document.getElementById("settingAddress").value = settings.address;
+    document.getElementById("settingBookingsOpen").checked = settings.bookings_open;
+    document.getElementById("settingMaintenanceMode").checked = settings.maintenance_mode;
+  }
+
+  async function loadAll() {
+    await Promise.all([loadDashboard(), loadBookings(), loadServices(), loadUsers(), loadSettings()]);
+  }
+
+  document.querySelectorAll(".admin-tab-btn").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".admin-tab-btn").forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
       document.querySelectorAll(".admin-tab-pane").forEach((pane) => pane.classList.add("d-none"));
-      document.getElementById(btn.dataset.tab).classList.remove("d-none");
+      document.getElementById(button.dataset.tab).classList.remove("d-none");
     });
   });
 
-  // Booking search & filter
-  document.getElementById("bookingSearch").addEventListener("input", renderBookings);
-  document.getElementById("stageFilter").addEventListener("change", renderBookings);
-  document.getElementById("userSearch").addEventListener("input", renderUsers);
+  document.getElementById("bookingSearch").addEventListener("input", () => loadBookings());
+  document.getElementById("stageFilter").addEventListener("change", () => loadBookings());
+  document.getElementById("userSearch").addEventListener("input", () => loadUsers());
 
-  // Booking table actions (stage change, view, delete)
-  document.getElementById("bookingsTableBody").addEventListener("change", (e) => {
-    const select = e.target.closest(".stage-select");
-    if (!select) return;
-    const id = select.dataset.bookingId;
-    const booking = bookings.find((b) => b.id === id);
-    if (booking) {
-      booking.stage = select.value;
-      saveState(STORAGE_KEYS.bookings, bookings);
-      renderKPIs();
-      renderBookings();
-      showToast(`Booking ${id} updated to "${booking.stage}"`);
+  document.getElementById("adminLogoutBtn").addEventListener("click", async (event) => {
+    event.preventDefault();
+    await bmsApi.logout();
+    window.location.href = "/html/login.html";
+  });
+
+  document.getElementById("bookingsTableBody").addEventListener("change", async (event) => {
+    if (!event.target.matches(".stage-select")) return;
+    try {
+      await bmsApi.apiRequest(`/api/bookings/${event.target.dataset.bookingId}/`, {
+        method: "PATCH",
+        body: JSON.stringify({ stage: event.target.value }),
+      });
+      showToast("Booking stage updated.");
+      await loadAll();
+    } catch (error) {
+      showToast(error.message);
     }
   });
 
-  document.getElementById("bookingsTableBody").addEventListener("click", (e) => {
-    const viewBtn = e.target.closest("[data-view-booking]");
-    const delBtn = e.target.closest("[data-delete-booking]");
-    if (viewBtn) {
-      const b = bookings.find((item) => item.id === viewBtn.dataset.viewBooking);
-      if (!b) return;
+  document.getElementById("bookingsTableBody").addEventListener("click", async (event) => {
+    const viewButton = event.target.closest("[data-view-booking]");
+    const deleteButton = event.target.closest("[data-delete-booking]");
+    if (viewButton) {
+      const booking = await bmsApi.apiRequest(`/api/bookings/${viewButton.dataset.viewBooking}/`);
       document.getElementById("viewBookingBody").innerHTML = `
-        <div class="mb-2"><strong>Booking ID:</strong> ${escapeHtml(b.id)}</div>
-        <div class="mb-2"><strong>Customer:</strong> ${escapeHtml(b.customer)} (${escapeHtml(b.phone)})</div>
-        <div class="mb-2"><strong>Vehicle:</strong> ${escapeHtml(b.vehicleName)} â€” ${escapeHtml(b.vehicleNo)}</div>
-        <div class="mb-2"><strong>Service Package:</strong> ${escapeHtml(b.service)}</div>
-        <div class="mb-2"><strong>Scheduled Date:</strong> ${escapeHtml(b.date)}</div>
-        <div class="mb-2"><strong>Current Stage:</strong> ${escapeHtml(b.stage)}</div>
-        <div><strong>Notes:</strong> ${escapeHtml(b.notes || "None")}</div>
-      `;
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Booking</dt><dd class="col-sm-8">${escapeHtml(booking.reference)}</dd>
+          <dt class="col-sm-4">Customer</dt><dd class="col-sm-8">${escapeHtml(booking.customer)}</dd>
+          <dt class="col-sm-4">Vehicle</dt><dd class="col-sm-8">${escapeHtml(booking.vehicle_name)} (${escapeHtml(booking.vehicle_registration)})</dd>
+          <dt class="col-sm-4">Service</dt><dd class="col-sm-8">${escapeHtml(booking.service_name)}</dd>
+          <dt class="col-sm-4">Date</dt><dd class="col-sm-8">${escapeHtml(booking.requested_date)}</dd>
+          <dt class="col-sm-4">Notes</dt><dd class="col-sm-8">${escapeHtml(booking.notes)}</dd>
+        </dl>`;
       bootstrap.Modal.getOrCreateInstance(document.getElementById("viewBookingModal")).show();
-    } else if (delBtn) {
-      const id = delBtn.dataset.deleteBooking;
-      bookings = bookings.filter((b) => b.id !== id);
-      saveState(STORAGE_KEYS.bookings, bookings);
-      renderKPIs();
-      renderBookings();
-      showToast(`Booking ${id} removed`);
+    }
+    if (deleteButton && confirm("Delete this booking?")) {
+      await bmsApi.apiRequest(`/api/bookings/${deleteButton.dataset.deleteBooking}/`, { method: "DELETE" });
+      showToast("Booking deleted.");
+      await loadAll();
     }
   });
 
-  // Add Walk-in Booking
-  document.getElementById("addBookingForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const newBooking = {
-      id: `BK-${Math.floor(105 + Math.random() * 890)}`,
-      customer: document.getElementById("abName").value.trim(),
-      phone: document.getElementById("abPhone").value.trim(),
-      vehicleNo: document.getElementById("abVehicleNo").value.trim(),
-      vehicleName: document.getElementById("abVehicleName").value.trim(),
-      service: document.getElementById("abService").value,
-      date: document.getElementById("abDate").value,
-      stage: "Checking",
-      notes: document.getElementById("abNotes").value.trim(),
-    };
-    bookings.unshift(newBooking);
-    saveState(STORAGE_KEYS.bookings, bookings);
-    e.target.reset();
-    bootstrap.Modal.getInstance(document.getElementById("addBookingModal")).hide();
-    renderKPIs();
-    renderBookings();
-    showToast(`Added booking ${newBooking.id} (Checking)`);
-  });
-
-  // Services CRUD
-  const serviceModalEl = document.getElementById("serviceModal");
   document.getElementById("openAddServiceBtn").addEventListener("click", () => {
-    document.getElementById("serviceModalTitle").textContent = "Add New Service";
     document.getElementById("serviceForm").reset();
     document.getElementById("srvId").value = "";
     document.getElementById("srvActive").checked = true;
-    bootstrap.Modal.getOrCreateInstance(serviceModalEl).show();
+    document.getElementById("serviceModalTitle").textContent = "Add New Service";
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("serviceModal")).show();
   });
 
-  document.getElementById("servicesTableBody").addEventListener("click", (e) => {
-    const editBtn = e.target.closest("[data-edit-service]");
-    const toggleBtn = e.target.closest("[data-toggle-service]");
-    const delBtn = e.target.closest("[data-delete-service]");
-
-    if (editBtn) {
-      const s = services.find((item) => item.id === editBtn.dataset.editService);
-      if (!s) return;
-      document.getElementById("serviceModalTitle").textContent = "Modify Service";
-      document.getElementById("srvId").value = s.id;
-      document.getElementById("srvName").value = s.name;
-      document.getElementById("srvCategory").value = s.category;
-      document.getElementById("srvPrice").value = s.price;
-      document.getElementById("srvDuration").value = s.duration;
-      document.getElementById("srvActive").checked = s.active;
-      document.getElementById("srvDesc").value = s.desc;
-      bootstrap.Modal.getOrCreateInstance(serviceModalEl).show();
-    } else if (toggleBtn) {
-      const s = services.find((item) => item.id === toggleBtn.dataset.toggleService);
-      if (!s) return;
-      s.active = !s.active;
-      saveState(STORAGE_KEYS.services, services);
-      renderServices();
-      showToast(`${s.name} is now ${s.active ? "Active" : "Hidden"}`);
-    } else if (delBtn) {
-      const id = delBtn.dataset.deleteService;
-      services = services.filter((s) => s.id !== id);
-      saveState(STORAGE_KEYS.services, services);
-      renderKPIs();
-      renderServices();
-      showToast("Service removed");
+  document.getElementById("servicesTableBody").addEventListener("click", async (event) => {
+    const edit = event.target.closest("[data-edit-service]");
+    const remove = event.target.closest("[data-delete-service]");
+    if (edit) {
+      const service = await bmsApi.apiRequest(`/api/services/${edit.dataset.editService}/`);
+      document.getElementById("srvId").value = service.id;
+      document.getElementById("srvName").value = service.name;
+      document.getElementById("srvCategory").value = service.category;
+      document.getElementById("srvPrice").value = service.price;
+      document.getElementById("srvDuration").value = service.duration;
+      document.getElementById("srvDesc").value = service.description;
+      document.getElementById("srvActive").checked = service.active;
+      document.getElementById("serviceModalTitle").textContent = "Edit Service";
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("serviceModal")).show();
+    }
+    if (remove && confirm("Delete this service?")) {
+      await bmsApi.apiRequest(`/api/services/${remove.dataset.deleteService}/`, { method: "DELETE" });
+      showToast("Service deleted.");
+      await loadAll();
     }
   });
 
-  document.getElementById("serviceForm").addEventListener("submit", (e) => {
-    e.preventDefault();
+  document.getElementById("serviceForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
     const id = document.getElementById("srvId").value;
     const payload = {
-      id: id || `SRV-${Date.now()}`,
       name: document.getElementById("srvName").value.trim(),
       category: document.getElementById("srvCategory").value,
-      price: Number(document.getElementById("srvPrice").value),
+      price: document.getElementById("srvPrice").value,
       duration: document.getElementById("srvDuration").value.trim(),
+      description: document.getElementById("srvDesc").value.trim(),
       active: document.getElementById("srvActive").checked,
-      desc: document.getElementById("srvDesc").value.trim(),
     };
-    if (id) {
-      const idx = services.findIndex((s) => s.id === id);
-      if (idx !== -1) services[idx] = payload;
-      showToast(`Updated "${payload.name}"`);
-    } else {
-      services.push(payload);
-      showToast(`Added "${payload.name}"`);
+    try {
+      await bmsApi.apiRequest(id ? `/api/services/${id}/` : "/api/services/", {
+        method: id ? "PATCH" : "POST",
+        body: JSON.stringify(payload),
+      });
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("serviceModal")).hide();
+      showToast(id ? "Service updated." : "Service created.");
+      await loadAll();
+    } catch (error) {
+      showToast(error.message);
     }
-    saveState(STORAGE_KEYS.services, services);
-    bootstrap.Modal.getInstance(serviceModalEl).hide();
-    renderKPIs();
-    renderServices();
   });
 
-  // Users CRUD
-  const userModalEl = document.getElementById("userModal");
   document.getElementById("openAddUserBtn").addEventListener("click", () => {
-    document.getElementById("userModalTitle").textContent = "Add User";
     document.getElementById("userForm").reset();
     document.getElementById("usrId").value = "";
-    bootstrap.Modal.getOrCreateInstance(userModalEl).show();
+    document.getElementById("userModalTitle").textContent = "Add User";
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("userModal")).show();
   });
 
-  document.getElementById("usersTableBody").addEventListener("click", (e) => {
-    const editBtn = e.target.closest("[data-edit-user]");
-    const toggleBtn = e.target.closest("[data-toggle-user]");
-    const delBtn = e.target.closest("[data-delete-user]");
-
-    if (editBtn) {
-      const u = users.find((item) => item.id === editBtn.dataset.editUser);
-      if (!u) return;
+  document.getElementById("usersTableBody").addEventListener("click", async (event) => {
+    const edit = event.target.closest("[data-edit-user]");
+    const remove = event.target.closest("[data-delete-user]");
+    if (edit) {
+      const user = await bmsApi.apiRequest(`/api/users/${edit.dataset.editUser}/`);
+      document.getElementById("usrId").value = user.id;
+      document.getElementById("usrName").value = user.name;
+      document.getElementById("usrPhone").value = user.phone || "";
+      document.getElementById("usrEmail").value = user.email;
+      document.getElementById("usrRole").value = user.role === "admin" ? "Admin" : "Customer";
+      document.getElementById("usrStatus").value = user.status === "blocked" ? "Blocked" : "Active";
       document.getElementById("userModalTitle").textContent = "Edit User";
-      document.getElementById("usrId").value = u.id;
-      document.getElementById("usrName").value = u.name;
-      document.getElementById("usrPhone").value = u.phone;
-      document.getElementById("usrEmail").value = u.email;
-      document.getElementById("usrRole").value = u.role;
-      document.getElementById("usrStatus").value = u.status;
-      bootstrap.Modal.getOrCreateInstance(userModalEl).show();
-    } else if (toggleBtn) {
-      const u = users.find((item) => item.id === toggleBtn.dataset.toggleUser);
-      if (!u) return;
-      u.status = u.status === "Active" ? "Blocked" : "Active";
-      saveState(STORAGE_KEYS.users, users);
-      renderUsers();
-      showToast(`${u.name} is now ${u.status}`);
-    } else if (delBtn) {
-      const id = delBtn.dataset.deleteUser;
-      users = users.filter((u) => u.id !== id);
-      saveState(STORAGE_KEYS.users, users);
-      renderKPIs();
-      renderUsers();
-      showToast("User removed");
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("userModal")).show();
+    }
+    if (remove && confirm("Delete this user?")) {
+      await bmsApi.apiRequest(`/api/users/${remove.dataset.deleteUser}/`, { method: "DELETE" });
+      showToast("User deleted.");
+      await loadAll();
     }
   });
 
-  document.getElementById("userForm").addEventListener("submit", (e) => {
-    e.preventDefault();
+  document.getElementById("userForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
     const id = document.getElementById("usrId").value;
     const payload = {
-      id: id || String(Math.floor(10000 + Math.random() * 89999)),
       name: document.getElementById("usrName").value.trim(),
       phone: document.getElementById("usrPhone").value.trim(),
       email: document.getElementById("usrEmail").value.trim(),
-      role: document.getElementById("usrRole").value,
-      status: document.getElementById("usrStatus").value,
+      role: document.getElementById("usrRole").value.toLowerCase(),
+      status: document.getElementById("usrStatus").value.toLower(),
     };
-    if (id) {
-      const idx = users.findIndex((u) => u.id === id);
-      if (idx !== -1) users[idx] = payload;
-      showToast(`Updated user "${payload.name}"`);
-    } else {
-      users.push(payload);
-      showToast(`Added user "${payload.name}"`);
+    if (!id) payload.password = "StrongPass123!";
+    try {
+      await bmsApi.apiRequest(id ? `/api/users/${id}/` : "/api/users/", {
+        method: id ? "PATCH" : "POST",
+        body: JSON.stringify(payload),
+      });
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("userModal")).hide();
+      showToast(id ? "User updated." : "User created.");
+      await loadAll();
+    } catch (error) {
+      showToast(error.message);
     }
-    saveState(STORAGE_KEYS.users, users);
-    bootstrap.Modal.getInstance(userModalEl).hide();
-    renderKPIs();
-    renderUsers();
   });
 
-  // Site Settings
-  document.getElementById("siteSettingsForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    settings = {
-      stationName: document.getElementById("settingStationName").value.trim(),
-      supportEmail: document.getElementById("settingSupportEmail").value.trim(),
-      address: document.getElementById("settingAddress").value.trim(),
-      bookingsOpen: document.getElementById("settingBookingsOpen").checked,
-      maintenanceMode: document.getElementById("settingMaintenanceMode").checked,
-    };
-    saveState(STORAGE_KEYS.settings, settings);
-    renderSettings();
-    showToast("Site & workshop settings saved");
+  document.getElementById("siteSettingsForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      await bmsApi.apiRequest("/api/settings/", {
+        method: "PATCH",
+        body: JSON.stringify({
+          station_name: document.getElementById("settingStationName").value.trim(),
+          support_email: document.getElementById("settingSupportEmail").value.trim(),
+          address: document.getElementById("settingAddress").value.trim(),
+          bookings_open: document.getElementById("settingBookingsOpen").checked,
+          maintenance_mode: document.getElementById("settingMaintenanceMode").checked,
+        }),
+      });
+      showToast("Site settings saved.");
+      await loadSettings();
+    } catch (error) {
+      showToast(error.message);
+    }
   });
+
+  bmsApi.apiRequest("/api/services/").then((services) => {
+    document.getElementById("abService").innerHTML = services
+      .map((service) => `<option value="${service.id}">${escapeHtml(service.name)} (&#8377;${Number(service.price).toLocaleString("en-IN")})</option>`)
+      .join("");
+  });
+
+  document.getElementById("addBookingForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      await bmsApi.apiRequest("/api/bookings/", {
+        method: "POST",
+        body: JSON.stringify({
+          service: Number(document.getElementById("abService").value),
+          vehicle_registration: document.getElementById("abVehicleNo").value.trim(),
+          vehicle_make: document.getElementById("abVehicleName").value.trim(),
+          vehicle_model_year: "2024",
+          requested_date: document.getElementById("abDate").value,
+          notes: document.getElementById("abNotes").value.trim() || "Admin-created booking",
+        }),
+      });
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("addBookingModal")).hide();
+      showToast("Booking created.");
+      await loadAll();
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
+
+  await loadAll();
 });

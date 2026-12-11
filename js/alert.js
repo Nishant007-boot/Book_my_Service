@@ -1,93 +1,90 @@
-/* Booking Page Functionality & Admin Sync */
+/* Booking Page API Integration */
 document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("bookingForm");
   const select = document.getElementById("service-package");
-  const bookingForm = document.getElementById("bookingForm");
-  const successBanner = document.getElementById("bookingSuccess");
+  const success = document.getElementById("bookingSuccess");
 
-  // Populate service packages from Admin storage if available
-  try {
-    const rawServices = localStorage.getItem("bms_admin_services");
-    if (rawServices && select) {
-      const services = JSON.parse(rawServices).filter((s) => s.active !== false);
-      if (services.length) {
-        select.innerHTML =
-          `<option value="">Select a service package...</option>` +
-          services.map((s) => `<option value="${s.name}">${s.name} (&#8377;${s.price})</option>`).join("") +
-          `<option value="Custom Repair">Custom Repair / Inspection</option>`;
-      }
-    }
-  } catch {
-    // Keep static options
-  }
+  if (!form || !select) return;
 
-  // Pre-select service package from URL query param (?service=...)
   const params = new URLSearchParams(window.location.search);
-  const serviceParam = params.get("service");
-  if (serviceParam && select) {
-    for (const option of select.options) {
-      if (option.value === serviceParam) {
-        select.value = serviceParam;
-        break;
+  bmsApi.apiRequest("/api/services/")
+    .then((services) => {
+      select.innerHTML =
+        '<option value="">Select a service package...</option>' +
+        services.map((service) =>
+          `<option value="${service.id}">${service.name} (&#8377;${Number(service.price).toLocaleString("en-IN")})</option>`
+        ).join("");
+      const requested = params.get("service");
+      if (requested) {
+        const match = services.find((service) => service.name === requested);
+        if (match) select.value = String(match.id);
       }
-    }
-  }
-
-  // Check if online bookings are paused in Admin settings
-  try {
-    const rawSettings = localStorage.getItem("bms_admin_settings");
-    if (rawSettings && bookingForm) {
-      const settings = JSON.parse(rawSettings);
-      if (settings.bookingsOpen === false) {
-        const btn = bookingForm.querySelector('button[type="submit"]');
-        if (btn) {
-          btn.disabled = true;
-          btn.innerHTML = `<i class="fa-solid fa-ban me-2"></i>Online Bookings Currently Paused`;
-        }
-      }
-    }
-  } catch {
-    // Ignore
-  }
-
-  if (bookingForm) {
-    bookingForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-
-      // Save new booking into Admin bookings list
-      const newBooking = {
-        id: `BK-${Math.floor(105 + Math.random() * 890)}`,
-        customer: document.getElementById("name").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        phone: document.getElementById("mobile").value.trim(),
-        vehicleNo: document.getElementById("vehicle-no").value.trim(),
-        vehicleName: `${document.getElementById("vehicle-name").value.trim()} (${document.getElementById("vehicle-model").value.trim()})`,
-        service: document.getElementById("service-package").value,
-        date: document.getElementById("booking-date").value,
-        stage: "Checking",
-        notes: document.getElementById("problem").value.trim(),
-      };
-
-      try {
-        const raw = localStorage.getItem("bms_admin_bookings");
-        const existing = raw ? JSON.parse(raw) : [];
-        existing.unshift(newBooking);
-        localStorage.setItem("bms_admin_bookings", JSON.stringify(existing));
-      } catch {
-        // Ignore storage errors
-      }
-
-      if (successBanner) {
-        successBanner.classList.remove("d-none");
-        successBanner.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      bookingForm.reset();
+    })
+    .catch((error) => {
+      select.insertAdjacentHTML(
+        "afterend",
+        `<div class="text-danger small mt-2">${error.message}</div>`
+      );
     });
-  }
-});
 
-function bookService() {
-  const successBanner = document.getElementById("bookingSuccess");
-  if (successBanner) {
-    successBanner.classList.remove("d-none");
+  if (bmsApi.getAccessToken()) {
+    bmsApi.getCurrentUser()
+      .then((profile) => {
+        const name = document.getElementById("name");
+        const email = document.getElementById("email");
+        const phone = document.getElementById("mobile");
+        if (name) name.value = profile.name === "..." ? "" : profile.name;
+        if (email) email.value = profile.email || "";
+        if (phone) phone.value = profile.phone || "";
+      })
+      .catch(() => {});
   }
-}
+
+  const dateInput = document.getElementById("booking-date");
+  if (dateInput) {
+    const today = new Date();
+    const local = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+      .toISOString()
+      .split("T")[0];
+    dateInput.min = local;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!bmsApi.getAccessToken()) {
+      window.location.href = "/html/login.html";
+      return;
+    }
+
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    submit.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Confirming...';
+
+    const payload = {
+      service: Number(select.value),
+      vehicle_registration: document.getElementById("vehicle-no").value.trim(),
+      vehicle_make: document.getElementById("vehicle-name").value.trim(),
+      vehicle_model_year: document.getElementById("vehicle-model").value.trim(),
+      requested_date: document.getElementById("booking-date").value,
+      notes: document.getElementById("problem").value.trim(),
+    };
+
+    try {
+      await bmsApi.apiRequest("/api/bookings/", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      success.classList.remove("d-none");
+      success.scrollIntoView({ behavior: "smooth", block: "center" });
+      form.reset();
+      select.value = "";
+    } catch (error) {
+      success.className = "alert alert-danger mb-4";
+      success.innerHTML = `<i class="fa-solid fa-circle-exclamation me-2"></i>${error.message}`;
+      success.classList.remove("d-none");
+    } finally {
+      submit.disabled = false;
+      submit.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Confirm Service Booking';
+    }
+  });
+});
