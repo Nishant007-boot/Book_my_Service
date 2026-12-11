@@ -79,3 +79,22 @@ Install the browser runtime once:
 ```
 
 See [PostgreSQL setup](docs/postgresql-setup.md) for database creation details.
+
+## Vercel deployment
+
+Set these environment variables in the Vercel project:
+
+- `DATABASE_URL`: A PostgreSQL connection URL with SSL enabled.
+- `DJANGO_SECRET_KEY`: A long random secret.
+- `DJANGO_DEBUG=false`
+- `DJANGO_ALLOWED_HOSTS`: Your Vercel domain and custom domain, or `.vercel.app`.
+- `DJANGO_CORS_ALLOWED_ORIGINS`: The deployed frontend origin.
+
+Deploy the repository with `vercel --prod`. Run migrations against the deployed database once:
+
+```powershell
+vercel env pull .env.production
+$env:DATABASE_URL=(Get-Content .env.production | Where-Object { $_ -match '^DATABASE_URL=' }).Split('=',2)[1]
+python manage.py migrate
+python manage.py seed_demo --admin-email admin@example.com --admin-password "<strong-password>"
+```
