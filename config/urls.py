@@ -55,9 +55,8 @@ urlpatterns += [
     for name, template in html_pages
 ]
 
-if settings.DEBUG:
-    urlpatterns += [
-        re_path(r"^css/(?P<path>.*)$", serve, {"document_root": settings.BASE_DIR / "css"}),
-        re_path(r"^js/(?P<path>.*)$", serve, {"document_root": settings.BASE_DIR / "js"}),
-        re_path(r"^Assets/(?P<path>.*)$", serve, {"document_root": settings.BASE_DIR / "Assets"}),
-    ]
+urlpatterns += [
+    re_path(r"^css/(?P<path>.*)$", serve, {"document_root": settings.BASE_DIR / "css"}),
+    re_path(r"^js/(?P<path>.*)$", serve, {"document_root": settings.BASE_DIR / "js"}),
+    re_path(r"^Assets/(?P<path>.*)$", serve, {"document_root": settings.BASE_DIR / "Assets"}),
+]
