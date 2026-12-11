@@ -13,13 +13,6 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
     <link rel="stylesheet" href="/css/admin.css" />
-    <script>
-      if (sessionStorage.getItem("bms_admin_gate") !== "ok") {
-        window.location.replace("/html/login.html?next=admin");
-      } else {
-        sessionStorage.removeItem("bms_admin_gate");
-      }
-    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <title>Admin Control Panel &mdash; Book My Service</title>
   </head>
@@ -448,7 +441,6 @@
                 <label for="usrRole" class="form-label">Role</label>
                 <select id="usrRole" class="form-select">
                   <option value="Customer">Customer</option>
-                  <option value="Technician">Technician</option>
                   <option value="Admin">Admin</option>
                 </select>
               </div>
@@ -505,6 +497,7 @@
       </div>
     </footer>
 
+    <script src="/js/api-client.js"></script>
     <script src="/js/main.js"></script>
     <script src="/js/admin.js"></script>
   </body>

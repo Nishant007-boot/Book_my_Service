@@ -17,53 +17,27 @@ document.addEventListener("DOMContentLoaded", () => {
       const username = document.getElementById("username").value.trim();
       const password = document.getElementById("password").value;
 
-      // Check default admin or registered users in localStorage
-      if (username === "admin@admin" && password === "1234") {
-        localStorage.setItem(
-          "bms_current_user",
-          JSON.stringify({ id: "00001", name: "Admin Manager", email: "admin@admin", role: "Admin" })
-        );
-        sessionStorage.setItem("bms_admin_gate", "ok");
-        message.textContent = "Admin verified! Opening Admin Panel...";
-        message.style.color = "#4ade80";
-        setTimeout(() => {
-          window.location.href = "/html/home.html";
-        }, 500);
-        return;
-      }
-
-      try {
-        const rawUsers = localStorage.getItem("bms_admin_users");
-        const users = rawUsers ? JSON.parse(rawUsers) : [];
-        const matched = users.find((u) => u.email.toLowerCase() === username.toLowerCase());
-        if (matched) {
-          if (matched.status === "Blocked") {
-            message.textContent = "Your account is currently blocked. Please contact support.";
-            message.style.color = "#f87171";
-            return;
-          }
-          if (requireAdmin && matched.role !== "Admin") {
+      bmsApi.login(username, password)
+        .then((data) => {
+          const profile = data.user;
+          if (requireAdmin && profile.role !== "admin") {
+            bmsApi.clearAuth();
             message.textContent = "Access denied: Admin account required for Workshop Portal.";
             message.style.color = "#f87171";
             return;
           }
-          localStorage.setItem("bms_current_user", JSON.stringify(matched));
-          if (matched.role === "Admin") {
-            sessionStorage.setItem("bms_admin_gate", "ok");
-          }
           message.textContent = "Login successful! Redirecting...";
           message.style.color = "#4ade80";
           setTimeout(() => {
-            window.location.href = matched.role === "Admin" ? "/html/home.html" : "/html/profile.html";
+            window.location.href = profile.role === "admin"
+              ? "/html/home.html"
+              : "/html/profile.html";
           }, 500);
-          return;
-        }
-      } catch {
-        // Fallback below
-      }
-
-      message.textContent = "Invalid email or password. Try admin@admin / 1234 or register.";
-      message.style.color = "#f87171";
+        })
+        .catch((error) => {
+          message.textContent = error.message;
+          message.style.color = "#f87171";
+        });
     });
   }
 
@@ -84,27 +58,18 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      try {
-        const rawUsers = localStorage.getItem("bms_admin_users");
-        const users = rawUsers ? JSON.parse(rawUsers) : [];
-        users.push({
-          id: String(Math.floor(10000 + Math.random() * 89999)),
-          name,
-          email,
-          phone: "Not provided",
-          role: "Customer",
-          status: "Active",
+      bmsApi.register(name, email, pass)
+        .then(() => {
+          registerMessage.textContent = "Account created! Redirecting to login...";
+          registerMessage.style.color = "#4ade80";
+          setTimeout(() => {
+            window.location.href = "/html/login.html";
+          }, 800);
+        })
+        .catch((error) => {
+          registerMessage.textContent = error.message;
+          registerMessage.style.color = "#f87171";
         });
-        localStorage.setItem("bms_admin_users", JSON.stringify(users));
-      } catch {
-        // Ignore storage errors
-      }
-
-      registerMessage.textContent = "Account created! Redirecting to login...";
-      registerMessage.style.color = "#4ade80";
-      setTimeout(() => {
-        window.location.href = "/html/login.html";
-      }, 800);
     });
   }
 });
