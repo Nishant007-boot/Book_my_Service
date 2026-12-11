@@ -6,6 +6,15 @@ from services.models import CustomerProfile
 
 
 class AuthenticationTests(APITestCase):
+    def test_invalid_credentials_show_api_error(self):
+        response = self.client.post(
+            "/api/auth/login/",
+            {"email": "missing@example.com", "password": "WrongPass123!"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 401)
+        self.assertIn("Invalid email or password", response.json()["detail"])
+
     def test_register_creates_customer_and_returns_jwt(self):
         response = self.client.post(
             "/api/auth/register/",
@@ -22,6 +31,7 @@ class AuthenticationTests(APITestCase):
         self.assertIn("refresh", response.json())
         self.assertTrue(User.objects.filter(email="nishanth@example.com").exists())
         profile = CustomerProfile.objects.get(user__email="nishanth@example.com")
+        self.assertRegex(profile.customer_id, r"^CUS-\d{5}$")
         self.assertEqual(profile.role, "customer")
         self.assertEqual(profile.status, "active")
 

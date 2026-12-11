@@ -68,7 +68,12 @@
         throw new Error("Your session has expired. Sign in again.");
       }
     }
-    if (response.status === 401) {
+    if (
+      response.status === 401 &&
+      path !== "/api/auth/login/" &&
+      path !== "/api/auth/register/" &&
+      path !== "/api/auth/token/refresh/"
+    ) {
       if (!getRefreshToken()) clearAuth();
       clearAuth();
       window.location.href = "/html/login.html";

@@ -19,10 +19,20 @@ class CustomerProfile(models.Model):
         on_delete=models.CASCADE,
         related_name="customer_profile",
     )
+    customer_id = models.CharField(max_length=12, unique=True, blank=True)
     phone = models.CharField(max_length=20, blank=True)
     address = models.TextField(blank=True)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.CUSTOMER)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE)
+
+    def save(self, *args, **kwargs):
+        if not self.customer_id:
+            while True:
+                candidate = f"CUS-{secrets.randbelow(90000) + 10000}"
+                if not CustomerProfile.objects.filter(customer_id=candidate).exists():
+                    self.customer_id = candidate
+                    break
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.user.get_full_name() or self.user.email or self.user.username

@@ -44,8 +44,8 @@ class CustomerProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CustomerProfile
-        fields = ("id", "name", "email", "phone", "address", "role", "status")
-        read_only_fields = ("id", "role", "status")
+        fields = ("id", "customer_id", "name", "email", "phone", "address", "role", "status")
+        read_only_fields = ("id", "customer_id", "role", "status")
 
     def update(self, instance, validated_data):
         name = self.initial_data.get("name")
@@ -168,6 +168,7 @@ class BookingSerializer(serializers.ModelSerializer):
             {
                 "customer": instance.customer.user.get_full_name()
                 or instance.customer.user.email,
+                "customer_id": instance.customer.customer_id,
                 "customer_email": instance.customer.user.email,
                 "customer_phone": instance.customer.phone,
                 "vehicle_registration": instance.vehicle.registration_number,
@@ -183,6 +184,7 @@ class BookingSerializer(serializers.ModelSerializer):
 
 class AdminUserSerializer(serializers.ModelSerializer):
     name = serializers.CharField(write_only=True)
+    customer_id = serializers.CharField(read_only=True)
     phone = serializers.CharField(required=False, allow_blank=True)
     address = serializers.CharField(required=False, allow_blank=True)
     role = serializers.ChoiceField(
@@ -199,6 +201,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
         model = User
         fields = (
             "id",
+            "customer_id",
             "name",
             "email",
             "password",
@@ -222,6 +225,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
         profile = instance.customer_profile
         return {
             "id": instance.id,
+            "customer_id": profile.customer_id,
             "name": instance.get_full_name() or instance.email,
             "email": instance.email,
             "phone": profile.phone,

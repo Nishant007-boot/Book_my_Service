@@ -19,6 +19,8 @@ def run():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page.on("console", lambda message: print(f"BROWSER_CONSOLE: {message.type}: {message.text}"))
+        page.on("pageerror", lambda error: print(f"BROWSER_PAGE_ERROR: {error}"))
 
         for path in (
             "/html/index.html",
@@ -41,6 +43,15 @@ def run():
 
         page.goto(BASE_URL + "/html/services.html", wait_until="domcontentloaded")
         page.locator(".package-card").first.wait_for(timeout=10000)
+
+        page.goto(BASE_URL + "/html/login.html", wait_until="domcontentloaded")
+        page.locator("#username").fill("unknown-user@example.com")
+        page.locator("#password").fill("WrongPassword123!")
+        page.locator("#loginForm button[type='submit']").click()
+        page.locator("#message").wait_for(timeout=10000)
+        invalid_message = page.locator("#message").inner_text()
+        if "Invalid email or password" not in invalid_message:
+            raise AssertionError(f"Unexpected invalid-login message: {invalid_message}")
 
         email = f"browser-{int(time())}@example.com"
         password = "StrongPass123!"
@@ -81,6 +92,9 @@ def run():
         total = page.locator("#kpiUserTotal").inner_text()
         if int(total) < 1:
             raise AssertionError("Profile dashboard did not show the browser booking")
+        customer_badge = page.locator(".cus-badge").inner_text()
+        if not customer_badge.startswith("Cus ID: CUS-"):
+            raise AssertionError(f"Customer ID was not generated: {customer_badge}")
 
         page.goto(BASE_URL + "/html/login.html?next=admin", wait_until="domcontentloaded")
         page.locator("#username").fill("admin@admin")
@@ -88,6 +102,13 @@ def run():
         page.locator("#loginForm button[type='submit']").click()
         page.wait_for_url("**/html/home.html", timeout=10000)
         page.locator("#kpiTotalBookings").wait_for(timeout=10000)
+        page.wait_for_function(
+            "() => document.querySelectorAll('#bookingsTableBody tr').length > 0",
+            timeout=10000,
+        )
+        booking_rows = page.locator("#bookingsTableBody").inner_text()
+        if "Browser Customer" not in booking_rows and "Browser" not in booking_rows:
+            raise AssertionError("Customer booking did not appear in the admin panel")
 
         browser.close()
 

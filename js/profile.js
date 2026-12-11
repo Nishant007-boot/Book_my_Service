@@ -15,6 +15,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("displayEmail").textContent = profile.email || "";
     document.getElementById("displayPhone").textContent = profile.phone || "Not provided";
     document.getElementById("displayAddress").textContent = profile.address || "Update your address";
+    const customerBadge = document.querySelector(".cus-badge");
+    if (customerBadge) {
+      customerBadge.innerHTML = `<i class="fa-solid fa-id-badge"></i> Cus ID: ${profile.customer_id || "Pending"}`;
+    }
     document.getElementById("editName").value = name;
     document.getElementById("editEmail").value = profile.email || "";
     document.getElementById("editPhone").value = profile.phone || "";

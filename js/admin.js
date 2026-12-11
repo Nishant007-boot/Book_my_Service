@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         booking.vehicle_registration,
         booking.vehicle_name,
         booking.service_name,
-      ].join(" ").toLower();
+      ].join(" ").toLowerCase();
       return matchesStage && haystack.includes(query);
     });
     const tbody = document.getElementById("bookingsTableBody");
@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     tbody.innerHTML = filtered.map((booking) => `
       <tr>
         <td class="fw-bold">${escapeHtml(booking.reference)}</td>
-        <td><div class="fw-semibold">${escapeHtml(booking.customer)}</div><div class="text-secondary small">${escapeHtml(booking.customer_phone || "")}</div></td>
+        <td><div class="fw-semibold">${escapeHtml(booking.customer)}</div><div class="text-secondary small">${escapeHtml(booking.customer_id || "")}</div><div class="text-secondary small">${escapeHtml(booking.customer_phone || "")}</div></td>
         <td><div class="fw-semibold">${escapeHtml(booking.vehicle_name)}</div><div class="text-secondary small">${escapeHtml(booking.vehicle_registration)}</div></td>
         <td>${escapeHtml(booking.service_name)}</td>
         <td class="text-nowrap">${escapeHtml(booking.requested_date)}</td>
@@ -130,7 +130,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function renderUsers(users) {
     const query = document.getElementById("userSearch").value.trim().toLowerCase();
     const filtered = users.filter((user) =>
-      [user.id, user.name, user.email, user.phone, user.role].join(" ").toLower().includes(query)
+      [user.id, user.name, user.email, user.phone, user.role].join(" ").toLowerCase().includes(query)
     );
     const tbody = document.getElementById("usersTableBody");
     if (!filtered.length) {
@@ -139,7 +139,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     tbody.innerHTML = filtered.map((user) => `
       <tr>
-        <td class="fw-semibold">#${escapeHtml(user.id)}</td>
+        <td class="fw-semibold">${escapeHtml(user.customer_id || `CUS-${String(user.id).padStart(5, "0")}`)}</td>
         <td class="fw-semibold">${escapeHtml(user.name)}</td>
         <td>${escapeHtml(user.email)}</td>
         <td>${escapeHtml(user.phone)}</td>
@@ -314,7 +314,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       phone: document.getElementById("usrPhone").value.trim(),
       email: document.getElementById("usrEmail").value.trim(),
       role: document.getElementById("usrRole").value.toLowerCase(),
-      status: document.getElementById("usrStatus").value.toLower(),
+      status: document.getElementById("usrStatus").value.toLowerCase(),
     };
     if (!id) payload.password = "StrongPass123!";
     try {

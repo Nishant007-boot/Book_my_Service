@@ -33,9 +33,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const name = document.getElementById("name");
         const email = document.getElementById("email");
         const phone = document.getElementById("mobile");
+        const customerId = document.getElementById("cus_id");
         if (name) name.value = profile.name === "..." ? "" : profile.name;
         if (email) email.value = profile.email || "";
         if (phone) phone.value = profile.phone || "";
+        if (customerId) customerId.value = profile.customer_id || "";
       })
       .catch(() => {});
   }
