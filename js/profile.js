@@ -12,9 +12,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const name = profile.name && profile.name !== "..." ? profile.name : "Customer";
     document.getElementById("displayName").textContent = name;
     document.getElementById("avatarInitial").textContent = name.charAt(0).toUpperCase();
-    document.getElementById("displayEmail").textContent = profile.email || "";
-    document.getElementById("displayPhone").textContent = profile.phone || "Not provided";
-    document.getElementById("displayAddress").textContent = profile.address || "Update your address";
+    document.getElementById("displayEmail").textContent = profile.email || "Not added";
+    document.getElementById("displayPhone").textContent = profile.phone || "Not added";
+    document.getElementById("displayAddress").textContent = profile.address || "Not added";
     const customerBadge = document.querySelector(".cus-badge");
     if (customerBadge) {
       customerBadge.innerHTML = `<i class="fa-solid fa-id-badge"></i> Cus ID: ${profile.customer_id || "Pending"}`;
